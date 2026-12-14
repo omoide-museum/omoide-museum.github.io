@@ -271,6 +271,22 @@
   #bye .big{font-size:64px;line-height:1}
   #bye b{font-size:19px}
   #bye p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+  #guideSheet .sheet{padding-top:18px}
+  .gOwl{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+  .gOwl .face{flex:none;width:58px;height:58px;border-radius:50%;background:#f3e6d3;display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:inset 0 0 0 2px #e6d6be}
+  .gOwl .say{position:relative;background:#fff;border:1.5px solid #ece3d6;border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.7}
+  .gOwl .say b{display:block;font-size:11.5px;color:#a9532d}
+  .gOwl .say:before{content:"";position:absolute;left:-8px;top:18px;border:7px solid transparent;border-right-color:#ece3d6;border-left:0}
+  .gStep{display:none}
+  .gStep.on{display:block;animation:gIn .3s ease}
+  @keyframes gIn{from{opacity:0;transform:translateX(12px)}}
+  .gStep h3{margin:4px 0 6px;font-size:17px}
+  .gStep ul{margin:6px 0 0;padding-left:0;list-style:none}
+  .gStep li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid #ece3d6;border-radius:12px;padding:9px 11px;margin-bottom:7px;font-size:13.5px;line-height:1.6}
+  .gStep li .i{flex:none;font-size:20px;line-height:1.3}
+  .gDots{display:flex;justify-content:center;gap:7px;margin:12px 0 4px}
+  .gDots i{width:8px;height:8px;border-radius:50%;background:#e0d4c3}
+  .gDots i.on{background:var(--accent);width:20px;border-radius:4px}
   input[type=file]{display:none}
 </style>
 <script type="importmap">
@@ -406,10 +422,49 @@
     <button class="choice" id="menuFamily"><span class="ic">👪</span><div><b>家族のミュージアム・親戚に見せる</b><span id="menuFamilySub">家族みんなで作品を飾れるミュージアムをつくります。</span></div></button>
     <button class="choice" id="menuRename"><span class="ic">🏷️</span><div><b>部屋の名前を変える</b><span id="menuNameNow"></span></div></button>
     <a class="choice" id="menuDrive" target="_blank" rel="noopener"><span class="ic">📁</span><div><b>Googleドライブで見る</b><span>保存された写真のファイルを直接見られます。</span></div></a>
+    <button class="choice" id="menuGuide"><span class="ic">🦉</span><div><b>使い方ガイド</b><span>館長のホウさんが、使い方をご案内します。</span></div></button>
     <button class="choice" id="menuHome"><span class="ic">📲</span><div><b>ホーム画面に追加する方法</b><span>アプリのように、すぐ開けるようになります。</span></div></button>
     <button class="choice" id="menuLogout"><span class="ic">🚪</span><div><b>ログアウト</b><span>この端末からミュージアムのデータを消します（ドライブの作品は消えません）。</span></div></button>
     <button class="link" id="menuClose">閉じる</button>
     <div class="small"><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></div>
+  </div>
+</div>
+
+<!-- ホウさんの使い方ガイド -->
+<div class="overlay top" id="guideSheet">
+  <div class="sheet">
+    <div class="gStep on" data-s="0">
+      <div class="gOwl"><div class="face">🦉</div><div class="say"><b>館長 ホウ</b>ようこそ、おもいでミュージアムへ。館長のホウです。使い方を3つだけ、ご案内しますね。</div></div>
+      <h3>① 思い出を撮る</h3>
+      <ul>
+        <li><span class="i">📷</span><div><b>写真・絵</b>：絵や賞状、写真などを壁に飾ります。撮ったあと、影や明るさ・色あいを整えられます。</div></li>
+        <li><span class="i">🧊</span><div><b>立体</b>：工作や置き物のまわりを一周撮ると、くるっと回して見られます。</div></li>
+        <li><span class="i">📚</span><div><b>本棚</b>：アルバムや文集、通信簿など、紙の思い出を本のように残せます。</div></li>
+      </ul>
+      <p class="small" style="text-align:left">画面の下のボタンから始められます。手放す前に、写真に残しておきましょう。</p>
+    </div>
+    <div class="gStep" data-s="1">
+      <div class="gOwl"><div class="face">🦉</div><div class="say"><b>館長 ホウ</b>撮った作品は、ミュージアムに自動で飾られます。ゆっくり歩いて見て回ってくださいね。</div></div>
+      <h3>② 飾って、ながめる</h3>
+      <ul>
+        <li><span class="i">👆</span><div>指でなぞると見回せます。<b>床をタップ</b>するとそこへ歩き、2本指で近づいたり離れたりできます。</div></li>
+        <li><span class="i">🖼️</span><div><b>作品をタップ</b>すると大きく見られます。タイトルや思い出メモもここで書けます。</div></li>
+        <li><span class="i">🎞</span><div>右上の<b>一覧</b>から、作品をまとめて見たり、カバーフローで流して見たりできます。</div></li>
+      </ul>
+    </div>
+    <div class="gStep" data-s="2">
+      <div class="gOwl"><div class="face">🦉</div><div class="say"><b>館長 ホウ</b>最後に、ご家族を招待しましょう。みんなの作品が並ぶと、にぎやかになりますよ。</div></div>
+      <h3>③ 家族を招待する</h3>
+      <ul>
+        <li><span class="i">👪</span><div><b>家族のミュージアム</b>をつくって、LINEで招待できます。ご家族も自分の作品を飾れて、<b>コメント</b>し合えます。</div></li>
+        <li><span class="i">👀</span><div>遠くの親戚には、ログインなしで見られる<b>見るだけリンク</b>も送れます。</div></li>
+        <li><span class="i">🔒</span><div>作品はあなたのGoogleドライブだけに保存されます。わたしの部屋の作品は、家族に出すまで自分だけのものです。</div></li>
+      </ul>
+      <button class="btn ghost" id="guideFamily" style="width:100%;margin-top:4px">👪 家族のミュージアムを見てみる</button>
+    </div>
+    <div class="gDots"><i class="on"></i><i></i><i></i></div>
+    <div class="row"><button class="btn ghost" id="guideBack">スキップ</button><button class="btn primary" id="guideNext">次へ</button></div>
+    <div class="small">このガイドは、メニューの「使い方ガイド」からいつでも見られます。</div>
   </div>
 </div>
 
@@ -2451,8 +2506,8 @@ $('codeLogout').onclick=async()=>{
 
 /* ---------------- スマホの「戻る」ボタン ---------------- */
 // 開いている画面の数だけ履歴を積んでおき、戻るで1つずつ閉じる。館内で戻ると「出ますか？」を聞く。
-const NAV_ORDER=['exitSheet','editSheet','cam','codeSheet','termsSheet','joinSheet','nameSheet','inappSheet','homeSheet','bookfull','viewSheet','flowSheet','listSheet','addSheet','familySheet','menuPhoto','menuBook','menu3d','menuSheet','viewInfoSheet'];
-const NAV_CLOSE={ exitSheet:'exitNo', editSheet:'edCancel', menuPhoto:'menuPhotoCancel', cam:'camClose', joinSheet:()=>($('joinDone').style.display!=='none'?'joinClose':'joinCancel'), nameSheet:'nameSkip', inappSheet:'inappClose',
+const NAV_ORDER=['exitSheet','editSheet','cam','guideSheet','codeSheet','termsSheet','joinSheet','nameSheet','inappSheet','homeSheet','bookfull','viewSheet','flowSheet','listSheet','addSheet','familySheet','menuPhoto','menuBook','menu3d','menuSheet','viewInfoSheet'];
+const NAV_CLOSE={ guideSheet:'guideClose_', exitSheet:'exitNo', editSheet:'edCancel', menuPhoto:'menuPhotoCancel', cam:'camClose', joinSheet:()=>($('joinDone').style.display!=='none'?'joinClose':'joinCancel'), nameSheet:'nameSkip', inappSheet:'inappClose',
   homeSheet:'homeClose', viewSheet:'vClose', flowSheet:'flowClose', listSheet:'listClose', addSheet:'addCancel', familySheet:'familyClose',
   menuBook:'menuBookCancel', menu3d:'menu3dCancel', menuSheet:'menuClose', viewInfoSheet:'viewInfoOk',
   termsSheet:()=>($('termsBack').style.display==='none'?null:'termsBack'), codeSheet:()=>null };
@@ -2491,6 +2546,32 @@ $('exitYes').onclick=()=>{
 };
 $('byeBack').onclick=()=>{ $('bye').classList.remove('show'); exiting=false; navLater(); };
 function startBackNav(){ if(navReady) return; navReady=true; history.replaceState({omoide:0},'',location.href); navDepth=0; navSync(); }
+
+/* ---------------- ホウさんの使い方ガイド ---------------- */
+let gStep=0;
+function guideShow(i){
+  gStep=Math.max(0,Math.min(2,i));
+  document.querySelectorAll('#guideSheet .gStep').forEach(e=>e.classList.toggle('on', Number(e.dataset.s)===gStep));
+  document.querySelectorAll('#guideSheet .gDots i').forEach((e,k)=>e.classList.toggle('on', k===gStep));
+  $('guideBack').textContent = gStep===0 ? 'スキップ' : 'もどる';
+  $('guideNext').textContent = gStep===2 ? 'はじめる' : '次へ';
+  $('guideFamily').textContent = myShare() ? '👪 家族のミュージアムを見てみる' : '👪 家族のミュージアムをつくる';
+}
+function openGuide(){ guideShow(0); show('guideSheet'); }
+function closeGuide(){ show('guideSheet',false); lsSet('omoide.guided','1'); }
+$('guideNext').onclick=()=>{ if(gStep<2) guideShow(gStep+1); else closeGuide(); };
+$('guideBack').onclick=()=>{ if(gStep===0) closeGuide(); else guideShow(gStep-1); };
+$('guideFamily').onclick=()=>{ closeGuide(); $('menuFamily').click(); };
+$('menuGuide').onclick=()=>{ show('menuSheet',false); openGuide(); };
+// 戻るボタン：1つ前のページへ（最初のページなら閉じる）
+const _gc=document.createElement('button'); _gc.id='guideClose_'; _gc.style.display='none'; document.body.appendChild(_gc);
+_gc.onclick=()=>{ if(gStep>0) guideShow(gStep-1); else closeGuide(); };
+// はじめてログインした人に、ほかの画面が閉じてから1回だけ出す
+function maybeGuide(tries=0){
+  if(viewOnly || !auth.signedIn || lsGet('omoide.guided')==='1') return;
+  if(document.querySelector('.overlay.show') || $('cam').classList.contains('show') || $('editSheet').classList.contains('show')){ if(tries<240) setTimeout(()=>maybeGuide(tries+1),1000); return; }
+  openGuide();
+}
 
 /* ---------------- 新しいコメントのお知らせ ---------------- */
 const CREAD='omoide.cread';
@@ -3358,6 +3439,7 @@ $('optShare').onclick=()=>{ const p=pending; if(!p) return; p.share=!p.share; p.
   const pj=lsGet('omoide.pendingJoin');
   if(pj){ lsSet('omoide.pendingJoin',null); await handleJoin(pj); if(!$('joinSheet').classList.contains('show')) await checkAccess(); }
   else { const ok=await checkAccess(); if(ok && result==='ok' && !remote.name && lsGet('omoide.nameAsked')!=='1') openName(); }
+  setTimeout(()=>maybeGuide(),1200);
 })();
 </script>
 </body>

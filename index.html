@@ -551,7 +551,7 @@
     <div class="preview" id="viewPreview"></div>
     <div class="opts" id="vSpinOpts" style="display:none"><button class="chip" id="vDir">🔄 回る向きを反転</button></div>
     <div id="vBookOpts" style="display:none"><label>種類</label><div class="opts" id="vBookCats"></div></div>
-    <div class="opts" id="vArcOpts" style="display:none"><button class="chip" id="vArchive">🖼 展示中</button></div>
+    <div class="opts" id="vArcOpts" style="display:none"><button class="chip" id="vArchive">🖼 展示中</button><button class="chip" id="vEditPhoto" style="display:none">🎨 写真を整える</button></div>
     <div class="opts" id="vShareOpts" style="display:none"><button class="chip on" id="vShare">👪 家族のミュージアムに飾る</button></div>
     <div id="vComments" style="display:none">
       <h3>💬 家族のコメント</h3>
@@ -2113,6 +2113,7 @@ async function openViewer(item){
   $('vBookOpts').style.display = (item.type==='book' && !readOnly) ? '' : 'none';
   if(item.type==='book' && !readOnly){ vCat=item.category||'その他'; drawCats('vBookCats', ()=>vCat, c=>{ vCat=c; }); }
   $('vArcOpts').style.display = !readOnly ? 'flex' : 'none'; setArcChip(!!item.archived);
+  $('vEditPhoto').style.display = (!readOnly && item.type==='photo') ? '' : 'none';
   $('vShareOpts').style.display = (!readOnly && myShare() && !item.archived) ? 'flex' : 'none';
   if(item.archived) $('vGo').style.display='none';
   $('vShare').classList.toggle('on', item.shared!==false); $('vShare').textContent = item.shared!==false ? '👪 家族のミュージアムに出しています（タップで部屋だけにする）' : '🏠 わたしの部屋だけ（タップで家族のミュージアムに出す）';
@@ -2168,6 +2169,33 @@ function setArcChip(arc){
   const b=$('vArchive'); b.classList.toggle('on', arc);
   b.textContent = arc ? '📦 収蔵庫にしまってあります（タップで展示する）' : '🖼 展示中（タップで収蔵庫にしまう）';
 }
+// 飾ってある写真を、あとから整え直す（新しい写真で置きかえ、前の写真はドライブのゴミ箱へ）
+$('vEditPhoto').onclick=async()=>{
+  const item=latest(current); if(!item || item.sample || item.pub || item.type!=='photo') return;
+  let blob=null; busy(true,'写真を読み込んでいます…');
+  try{ blob=await getBlobAt(item,0); }catch(e){ if(e instanceof AuthError) needAuth(); }finally{ busy(false); }
+  if(!blob){ toast('写真を読み込めませんでした'); return; }
+  const res=await openEditor(blob,null); if(!res) return;
+  if(item.local){
+    const o=(await outboxAll()).find(x=>x.id===item.id);
+    if(o){ o.blob=res.blob; await outboxPut(o); pendingItems=pendingItems.map(x=>x.id===o.id?o:x); }
+    forget(item.id); await closeViewer(); await render(true); const it=allItems().find(x=>x.id===item.id); if(it) openViewer(it); toast('写真を整えました'); return;
+  }
+  if(!auth.valid){ needAuth(); toast('Googleにつなぎ直してから、もう一度お試しください',3600); return; }
+  busy(true,'整えた写真を保存しています…');
+  try{
+    const base=(item.title||'無題').replace(/[\\/:*?"<>|]/g,'').slice(0,20)+'_'+(item.date||today());
+    const f=await drive.upload(res.blob, base+'.jpg'); cachePut(f.id,res.blob);
+    if(myShare() && item.shared!==false) await drive.setPublic(f.id,true);
+    const old=item.fileId;
+    remote=await drive.mutate(d=>{ const it=d.items.find(x=>x.id===item.id); if(it){ it.fileId=f.id; it.edited=Date.now(); } });
+    saveLocalIndex(); if(old && old!==f.id) drive.trash(old);
+    forget(item.id); await closeViewer(); await render(true);
+    const it=allItems().find(x=>x.id===item.id); if(it) openViewer(it);
+    toast('写真を整えました');
+  }catch(e){ if(e instanceof AuthError) needAuth(); console.warn(e); toast('保存できませんでした'); }
+  finally{ busy(false); }
+};
 $('vArchive').onclick=async()=>{
   const item=latest(current); if(!item || item.sample || item.pub) return; current=item;
   const arc=!item.archived;   // 切り替え後

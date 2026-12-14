@@ -79,6 +79,31 @@
   .small a{color:var(--muted)}
   /* カメラ */
   #cam{position:fixed;inset:0;background:#000;z-index:15;display:none;flex-direction:column}
+  #editSheet{position:fixed;inset:0;background:#1d1814;z-index:16;display:none;flex-direction:column;color:#fff;user-select:none;-webkit-user-select:none}
+  #editSheet.show{display:flex}
+  #editSheet .etop{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px}
+  #editSheet .etop b{flex:1;text-align:center;font-size:16px}
+  #editSheet .etop button{border:0;border-radius:999px;font:inherit;font-weight:700;padding:8px 16px;cursor:pointer}
+  #edCancel{background:#ffffff1f;color:#fff}
+  #edOk{background:var(--accent);color:#fff}
+  #edStage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;touch-action:none;overflow:hidden}
+  #edCanvas{max-width:94%;max-height:96%;box-shadow:0 6px 20px #0008;background:#fff}
+  #edCrop{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px #0009;display:none;pointer-events:none}
+  #edCrop i{position:absolute;width:22px;height:22px;border:3px solid #fff;border-radius:3px}
+  #edCrop i:nth-child(1){left:-4px;top:-4px;border-right:0;border-bottom:0}
+  #edCrop i:nth-child(2){right:-4px;top:-4px;border-left:0;border-bottom:0}
+  #edCrop i:nth-child(3){left:-4px;bottom:-4px;border-right:0;border-top:0}
+  #edCrop i:nth-child(4){right:-4px;bottom:-4px;border-left:0;border-top:0}
+  #edHint{text-align:center;font-size:12px;color:#cbbfb0;padding:4px 10px 0;min-height:20px}
+  #editSheet .etools{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px;scrollbar-width:none}
+  #editSheet .etools::-webkit-scrollbar{display:none}
+  #editSheet .etools button{flex:none;border:1.5px solid #ffffff38;background:#ffffff12;color:#fff;border-radius:999px;font:inherit;font-size:13.5px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+  #editSheet .etools button.on{background:#fff;color:#2a211b;border-color:#fff}
+  #editSheet .esliders{padding:4px 16px calc(14px + env(safe-area-inset-bottom))}
+  #editSheet .esl{display:flex;align-items:center;gap:10px;font-size:13px;margin:6px 0}
+  #editSheet .esl span{width:84px;flex:none;color:#e9dfd2}
+  #editSheet .esl input{flex:1;accent-color:var(--accent)}
+  #editSheet .esl em{width:34px;text-align:right;font-style:normal;color:#cbbfb0;font-size:12px}
   #cam.show{display:flex}
   #camStage{position:relative;flex:1;overflow:hidden}
   #camStage video,#camStage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -409,6 +434,17 @@
   </div>
 </div>
 
+<!-- 写真・絵の追加方法 -->
+<div class="overlay" id="menuPhoto">
+  <div class="sheet">
+    <h2>写真・絵を飾る</h2>
+    <p class="lead">絵や賞状、思い出の写真などを壁に飾ります。取り込むときに、影や明るさ・色あいを整えられます。</p>
+    <button class="choice" id="photoCam"><span class="ic">📷</span><div><b>カメラで撮る</b><span>アプリの中で撮影します。作品全体が画面に入るように、なるべく真上・正面から。</span></div></button>
+    <button class="choice" id="photoAlbum"><span class="ic">🖼️</span><div><b>スマホの写真から選ぶ</b><span>撮ってある写真から選べます。</span></div></button>
+    <button class="link" id="menuPhotoCancel">やめる</button>
+  </div>
+</div>
+
 <!-- 立体の追加方法 -->
 <div class="overlay" id="menu3d">
   <div class="sheet">
@@ -424,6 +460,7 @@
   <div class="sheet">
     <h2 id="addTitle">作品を飾る</h2>
     <div class="preview" id="addPreview"></div>
+    <div class="opts" id="photoOpts" style="display:none"><button class="chip" id="optEdit">🎨 写真を整える</button></div>
     <div class="opts" id="spinOpts" style="display:none"><button class="chip on" id="optCut">✂️ 背景を切り抜く</button><button class="chip" id="optDir">🔄 回る向きを反転</button></div>
     <div id="bookOpts" style="display:none">
       <div class="opts"><button class="chip" id="optEnh">✨ くっきり補正</button></div>
@@ -556,6 +593,26 @@
     <div id="camThumbs"></div>
     <button id="camShutter" aria-label="撮影"></button>
     <button id="camAlbum">アルバムから</button>
+  </div>
+</div>
+
+<!-- 写真を整える -->
+<div id="editSheet">
+  <div class="etop"><button id="edCancel">やめる</button><b>写真を整える</b><button id="edOk">決定</button></div>
+  <div id="edStage"><canvas id="edCanvas"></canvas><div id="edCrop"><i></i><i></i><i></i><i></i></div></div>
+  <div id="edHint">写真を長押しすると、元の写真と見くらべられます</div>
+  <div class="etools">
+    <button id="edAuto" class="on">✨ 自動で整える</button>
+    <button id="edShadowBtn">🌗 影をとる</button>
+    <button id="edRot">↻ 回転</button>
+    <button id="edCropBtn">✂️ 切り取り</button>
+    <button id="edReset">↺ 元に戻す</button>
+  </div>
+  <div class="esliders">
+    <label class="esl" id="edShadowRow" style="display:none"><span>影をとる</span><input type="range" id="edShadow" min="0" max="100" value="0"><em id="edShadowV">0</em></label>
+    <label class="esl"><span>明るさ</span><input type="range" id="edBright" min="-50" max="50" value="0"><em id="edBrightV">0</em></label>
+    <label class="esl"><span>鮮やかさ</span><input type="range" id="edSat" min="-50" max="80" value="0"><em id="edSatV">0</em></label>
+    <label class="esl"><span>コントラスト</span><input type="range" id="edCon" min="-40" max="50" value="0"><em id="edConV">0</em></label>
   </div>
 </div>
 
@@ -2348,8 +2405,8 @@ $('codeLogout').onclick=async()=>{
 
 /* ---------------- スマホの「戻る」ボタン ---------------- */
 // 開いている画面の数だけ履歴を積んでおき、戻るで1つずつ閉じる。館内で戻ると「出ますか？」を聞く。
-const NAV_ORDER=['exitSheet','cam','codeSheet','termsSheet','joinSheet','nameSheet','inappSheet','homeSheet','bookfull','viewSheet','flowSheet','listSheet','addSheet','familySheet','menuBook','menu3d','menuSheet','viewInfoSheet'];
-const NAV_CLOSE={ exitSheet:'exitNo', cam:'camClose', joinSheet:()=>($('joinDone').style.display!=='none'?'joinClose':'joinCancel'), nameSheet:'nameSkip', inappSheet:'inappClose',
+const NAV_ORDER=['exitSheet','editSheet','cam','codeSheet','termsSheet','joinSheet','nameSheet','inappSheet','homeSheet','bookfull','viewSheet','flowSheet','listSheet','addSheet','familySheet','menuPhoto','menuBook','menu3d','menuSheet','viewInfoSheet'];
+const NAV_CLOSE={ exitSheet:'exitNo', editSheet:'edCancel', menuPhoto:'menuPhotoCancel', cam:'camClose', joinSheet:()=>($('joinDone').style.display!=='none'?'joinClose':'joinCancel'), nameSheet:'nameSkip', inappSheet:'inappClose',
   homeSheet:'homeClose', viewSheet:'vClose', flowSheet:'flowClose', listSheet:'listClose', addSheet:'addCancel', familySheet:'familyClose',
   menuBook:'menuBookCancel', menu3d:'menu3dCancel', menuSheet:'menuClose', viewInfoSheet:'viewInfoOk',
   termsSheet:()=>($('termsBack').style.display==='none'?null:'termsBack'), codeSheet:()=>null };
@@ -2783,7 +2840,10 @@ async function makeCutoutFrames(blobs, onProgress){
 
 /* ---------------- 作品を飾る（まず端末に保存→ドライブへ送信） ---------------- */
 let pending=null;
-$('addPhoto').onclick=()=>{ $('filePhoto').value=''; $('filePhoto').click(); };
+$('addPhoto').onclick=()=>show('menuPhoto');
+$('menuPhotoCancel').onclick=()=>show('menuPhoto',false);
+$('photoCam').onclick=()=>{ show('menuPhoto',false); openCam('photo'); };
+$('photoAlbum').onclick=()=>{ show('menuPhoto',false); $('filePhoto').value=''; $('filePhoto').click(); };
 $('add3d').onclick=()=>show('menu3d');
 $('menu3dCancel').onclick=()=>show('menu3d',false);
 $('chooseGlb').onclick=()=>{ show('menu3d',false); $('file3d').value=''; $('file3d').click(); };
@@ -2791,11 +2851,29 @@ $('chooseSpin').onclick=()=>{ show('menu3d',false); openCam(); };
 
 $('filePhoto').onchange=async e=>{
   const f=e.target.files[0]; if(!f) return;
-  let blob=null; try{ blob=await shrinkImage(f,1600); }catch(err){}
+  let blob=null; try{ blob=await shrinkImage(f,PHOTO_SIZE); }catch(err){}
   if(!blob){ toast('この画像は読み込めませんでした'); return; }
-  pending={type:'photo', blob, urls:[URL.createObjectURL(blob)]};
-  const pv=$('addPreview'); pv.innerHTML=''; const img=document.createElement('img'); img.src=pending.urls[0]; pv.appendChild(img);
+  if($('cam').classList.contains('show')) closeCam();
+  startPhotoAdd(blob);
+};
+// 写真・絵：取り込み → 整える → 飾る
+const PHOTO_SIZE=1600;
+async function startPhotoAdd(orig){
+  const res=await openEditor(orig, null);
+  if(!res){ return; }
+  pending={type:'photo', blob:res.blob, orig, edit:res.state, urls:[URL.createObjectURL(res.blob)]};
+  showPhotoPreview();
   openAdd('写真・絵を飾る','例：はじめて描いた家族の絵');
+  $('photoOpts').style.display='flex';
+}
+function showPhotoPreview(){
+  const pv=$('addPreview'); pv.innerHTML=''; const img=document.createElement('img'); img.src=pending.urls[0]; pv.appendChild(img);
+}
+$('optEdit').onclick=async()=>{
+  const p=pending; if(!p || p.type!=='photo' || !p.orig) return;
+  const res=await openEditor(p.orig, p.edit); if(!res || pending!==p) return;
+  (p.urls||[]).forEach(u=>URL.revokeObjectURL(u));
+  p.blob=res.blob; p.edit=res.state; p.urls=[URL.createObjectURL(res.blob)]; showPhotoPreview();
 };
 $('file3d').onchange=async e=>{
   const f=e.target.files[0]; if(!f) return;
@@ -2807,7 +2885,7 @@ $('file3d').onchange=async e=>{
   $('addPreview').innerHTML=`<div class="file3d">🧊 ${esc(f.name)}<br>（${(f.size/1048576).toFixed(1)} MB）</div>`;
   openAdd('3D作品を置く','例：ダンボールのロボット');
 };
-function openAdd(title, ph){ $('spinOpts').style.display='none'; $('bookOpts').style.display='none';
+function openAdd(title, ph){ $('spinOpts').style.display='none'; $('photoOpts').style.display='none'; $('bookOpts').style.display='none';
   if(pending && pending.share===undefined){ pending.share=familyMode(); pending.shareTouched=false; }
   $('addShareOpts').style.display = myShare() ? 'flex' : 'none'; refreshShareChip(); $('inAuthorLabel').textContent='作者（だれの作品？）'; $('inAuthor').value=lsGet('omoide.lastAuthor')||''; drawAuthorChips('authorChips','inAuthor'); $('addTitle').textContent=title; $('inTitle').value=''; $('inTitle').placeholder=ph; $('inDate').value=today(); $('inMemo').value=''; show('addSheet'); }
 function closeAdd(){ show('addSheet',false); closeSpinView(); $('bookOpts').style.display='none'; if(pending&&pending.urls) pending.urls.forEach(u=>URL.revokeObjectURL(u)); pending=null; }
@@ -2832,13 +2910,169 @@ $('addSave').onclick=async()=>{
   sync();
 };
 
+/* ---------------- 写真を整える（影・明るさ・鮮やかさ・回転・切り取り） ---------------- */
+// すべてスマホの中で処理します（写真はどこにも送られません）
+const ED_DEFAULT={ auto:true, shadow:0, bright:0, sat:0, con:0, rot:0, crop:null };
+const ed={ img:null, st:null, resolve:null, cropMode:false, full:null, prev:null, showOrig:false, raf:0 };
+function edSource(max){   // 回転・切り取りをした元画像（最大 max px）
+  const img=ed.img, r=ed.st.rot%4, iw=img.naturalWidth, ih=img.naturalHeight;
+  const rw = r%2 ? ih : iw, rh = r%2 ? iw : ih;
+  const c=ed.st.crop || {x:0,y:0,w:1,h:1};
+  const cw=Math.max(8,Math.round(rw*c.w)), ch=Math.max(8,Math.round(rh*c.h));
+  const k=Math.min(1, max/Math.max(cw,ch));
+  const out=document.createElement('canvas'); out.width=Math.round(cw*k); out.height=Math.round(ch*k);
+  const x=out.getContext('2d');
+  x.scale(k,k); x.translate(-rw*c.x, -rh*c.y);
+  x.translate(rw/2, rh/2); x.rotate(r*Math.PI/2); x.drawImage(img, -iw/2, -ih/2);
+  return out;
+}
+function illumMap(src){   // 紙の明るさのムラ（影）を推定：色の少ない明るい所＝紙を探し、色のある所は周りの紙からおぎなう
+  const W=src.width, H=src.height, k=240/Math.max(W,H), mw=Math.max(8,Math.round(W*k)), mh=Math.max(8,Math.round(H*k));
+  const md=document.createElement('canvas'); md.width=mw; md.height=mh; const mx=md.getContext('2d'); mx.drawImage(src,0,0,mw,mh);
+  const a=mx.getImageData(0,0,mw,mh).data, C=6, gw=Math.ceil(mw/C), gh=Math.ceil(mh/C);
+  const val=new Float32Array(gw*gh*3), known=new Uint8Array(gw*gh);
+  for(let gy=0;gy<gh;gy++) for(let gx=0;gx<gw;gx++){
+    let best=-1, br=0, bg=0, bb=0, n=0;
+    for(let y=gy*C;y<Math.min(mh,gy*C+C);y++) for(let x=gx*C;x<Math.min(mw,gx*C+C);x++){
+      const i=(y*mw+x)*4, r=a[i], g=a[i+1], b=a[i+2], mx2=Math.max(r,g,b), mn=Math.min(r,g,b), l=r+g+b;
+      if(mx2-mn < 18+mx2*.12 && mx2>30){ n++; if(l>best){ best=l; br=r; bg=g; bb=b; } }
+    }
+    const j=gy*gw+gx; if(n>=4){ known[j]=1; val[j*3]=br; val[j*3+1]=bg; val[j*3+2]=bb; }
+  }
+  // 紙が見つからない所は、まわりの紙の明るさから少しずつ広げてうめる
+  let any=known.some(v=>v); if(!any){ return null; }
+  const cur=val.slice(), tmp=new Float32Array(cur.length);
+  { // 初期値：紙の平均
+    let s0=0,s1=0,s2=0,c=0; for(let j=0;j<gw*gh;j++) if(known[j]){ s0+=val[j*3]; s1+=val[j*3+1]; s2+=val[j*3+2]; c++; }
+    for(let j=0;j<gw*gh;j++) if(!known[j]){ cur[j*3]=s0/c; cur[j*3+1]=s1/c; cur[j*3+2]=s2/c; } }
+  for(let it=0; it<120; it++){
+    for(let gy=0;gy<gh;gy++) for(let gx=0;gx<gw;gx++){ const j=gy*gw+gx;
+      if(known[j]){ tmp[j*3]=cur[j*3]; tmp[j*3+1]=cur[j*3+1]; tmp[j*3+2]=cur[j*3+2]; continue; }
+      let s0=0,s1=0,s2=0,c=0;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const x=gx+dx, y=gy+dy; if(x<0||y<0||x>=gw||y>=gh) continue; const q=(y*gw+x)*3; s0+=cur[q]; s1+=cur[q+1]; s2+=cur[q+2]; c++; }
+      tmp[j*3]=s0/c; tmp[j*3+1]=s1/c; tmp[j*3+2]=s2/c; }
+    cur.set(tmp);
+  }
+  const gc=document.createElement('canvas'); gc.width=gw; gc.height=gh; const gx2=gc.getContext('2d'), gd=gx2.createImageData(gw,gh);
+  for(let j=0;j<gw*gh;j++){ gd.data[j*4]=cur[j*3]; gd.data[j*4+1]=cur[j*3+1]; gd.data[j*4+2]=cur[j*3+2]; gd.data[j*4+3]=255; }
+  gx2.putImageData(gd,0,0);
+  const bl=document.createElement('canvas'); bl.width=gw+4; bl.height=gh+4; const bx=bl.getContext('2d');
+  bx.drawImage(gc,2,2); bx.drawImage(gc,0,0,1,gh,0,2,2,gh); bx.drawImage(gc,gw-1,0,1,gh,gw+2,2,2,gh); bx.drawImage(bl,0,2,gw+4,1,0,0,gw+4,2); bx.drawImage(bl,0,gh+1,gw+4,1,0,gh+2,gw+4,2);
+  const b2=document.createElement('canvas'); b2.width=gw+4; b2.height=gh+4; const b2x=b2.getContext('2d'); b2x.filter='blur(1px)'; b2x.drawImage(bl,0,0);
+  const big=document.createElement('canvas'); big.width=W; big.height=H; const gx=big.getContext('2d'); gx.imageSmoothingQuality='high';
+  gx.drawImage(b2,2,2,gw,gh,0,0,W,H);
+  return gx.getImageData(0,0,W,H).data;
+}
+function edProcess(src, cache){
+  const st=ed.st, W=src.width, H=src.height;
+  const out=document.createElement('canvas'); out.width=W; out.height=H; const x=out.getContext('2d'); x.drawImage(src,0,0);
+  const id=x.getImageData(0,0,W,H), a=id.data, n=a.length;
+  // 影をとる
+  const ks=st.shadow/100;
+  if(ks>0){ if(cache.illum===undefined) cache.illum=illumMap(src); const L=cache.illum; if(L)
+    for(let i=0;i<n;i+=4) for(let c=0;c<3;c++){ const v=a[i+c], m=Math.max(40,L[i+c]); const f=Math.min(255, v*242/m); a[i+c]=v+(f-v)*ks; } }
+  // 自動で整える（白とびしない程度に、色かぶりと暗さを直す）
+  let lo=[0,0,0], hi=[255,255,255];
+  if(st.auto){ const hist=[new Uint32Array(256),new Uint32Array(256),new Uint32Array(256)], step=Math.max(4,Math.floor(n/4/60000)*4); let cnt=0;
+    for(let i=0;i<n;i+=step){ hist[0][a[i]]++; hist[1][a[i+1]]++; hist[2][a[i+2]]++; cnt++; }
+    for(let c=0;c<3;c++){ let s=0,l=0,h=255; for(;l<255;l++){ s+=hist[c][l]; if(s>cnt*.005) break; } s=0; for(;h>0;h--){ s+=hist[c][h]; if(s>cnt*.005) break; }
+      lo[c]=Math.min(l,60)*.8; hi[c]=Math.max(h,170)+(255-Math.max(h,170))*.2; if(hi[c]-lo[c]<40){ lo[c]=0; hi[c]=255; } } }
+  const g=Math.pow(2,-st.bright/50*.85), con=1+st.con/100, sat=1+st.sat/100;
+  const lut=[0,1,2].map(c=>{ const t=new Uint8ClampedArray(256); for(let v=0;v<256;v++){ let y=(v-lo[c])/(hi[c]-lo[c]); y=Math.min(1,Math.max(0,y)); y=Math.pow(y,g); y=(y-.5)*con+.5; t[v]=y*255; } return t; });
+  for(let i=0;i<n;i+=4){ let r=lut[0][a[i]|0], gg=lut[1][a[i+1]|0], b=lut[2][a[i+2]|0];
+    if(sat!==1){ const l=.299*r+.587*gg+.114*b; r=l+(r-l)*sat; gg=l+(gg-l)*sat; b=l+(b-l)*sat; }
+    a[i]=r; a[i+1]=gg; a[i+2]=b; }
+  x.putImageData(id,0,0); return out;
+}
+function edRebuild(){ ed.full=null; ed.prev={ src:edSource(900), cache:{} }; edDraw(); }
+function edDraw(){
+  if(ed.raf) return;
+  ed.raf=requestAnimationFrame(()=>{ ed.raf=0;
+    const cv=$('edCanvas'), x=cv.getContext('2d');
+    let src;
+    if(ed.cropMode){ const save=ed.st.crop; ed.st.crop=null; src=edSource(900); ed.st.crop=save; if(!ed.showOrig) src=edProcess(src,{}); }
+    else src = ed.showOrig ? ed.prev.src : edProcess(ed.prev.src, ed.prev.cache);
+    cv.width=src.width; cv.height=src.height; x.drawImage(src,0,0);
+    edCropBox();
+  });
+}
+function edCropBox(){
+  const box=$('edCrop'); if(!ed.cropMode){ box.style.display='none'; return; }
+  const cv=$('edCanvas').getBoundingClientRect(), st=$('edStage').getBoundingClientRect(), c=ed.cropTmp;
+  box.style.display='block'; box.style.left=(cv.left-st.left+c.x*cv.width)+'px'; box.style.top=(cv.top-st.top+c.y*cv.height)+'px';
+  box.style.width=(c.w*cv.width)+'px'; box.style.height=(c.h*cv.height)+'px';
+}
+function edSync(){
+  const st=ed.st;
+  $('edAuto').classList.toggle('on',st.auto); $('edShadowBtn').classList.toggle('on',st.shadow>0||$('edShadowRow').style.display!=='none');
+  [['edShadow','shadow'],['edBright','bright'],['edSat','sat'],['edCon','con']].forEach(([id,k])=>{ $(id).value=st[k]; $(id+'V').textContent=st[k]; });
+  $('edCropBtn').classList.toggle('on',ed.cropMode); $('edCropBtn').textContent = ed.cropMode ? '✓ 切り取りを決める' : '✂️ 切り取り';
+  $('edHint').textContent = ed.cropMode ? '四すみや枠を動かして、残したい所を囲んでください' : '写真を長押しすると、元の写真と見くらべられます';
+}
+function openEditor(blob, state){
+  return new Promise(async resolve=>{
+    const url=URL.createObjectURL(blob);
+    try{ ed.img=await loadImage(url); }catch(e){ URL.revokeObjectURL(url); toast('この画像は読み込めませんでした'); resolve(null); return; }
+    ed.url=url; ed.resolve=resolve; ed.st={...ED_DEFAULT, ...(state||{})}; ed.cropMode=false; ed.showOrig=false;
+    $('edShadowRow').style.display = ed.st.shadow>0 ? 'flex' : 'none';
+    $('editSheet').classList.add('show'); edSync(); requestAnimationFrame(edRebuild);
+  });
+}
+function closeEditor(result){
+  $('editSheet').classList.remove('show'); if(ed.url){ URL.revokeObjectURL(ed.url); ed.url=null; }
+  const r=ed.resolve; ed.resolve=null; ed.img=null; ed.prev=null; r && r(result);
+}
+$('edCancel').onclick=()=>{ if(ed.cropMode){ ed.cropMode=false; edSync(); edDraw(); return; } closeEditor(null); };
+$('edOk').onclick=async()=>{
+  if(ed.cropMode) $('edCropBtn').click();
+  busy(true,'写真を仕上げています…');
+  try{ const out=edProcess(edSource(PHOTO_SIZE),{}); const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',.88)); closeEditor({ blob, state:{...ed.st} }); }
+  finally{ busy(false); }
+};
+$('edAuto').onclick=()=>{ ed.st.auto=!ed.st.auto; edSync(); edDraw(); };
+$('edShadowBtn').onclick=()=>{ const row=$('edShadowRow'); if(row.style.display==='none'){ row.style.display='flex'; if(!ed.st.shadow) ed.st.shadow=90; } else { row.style.display='none'; ed.st.shadow=0; } edSync(); edDraw(); };
+[['edShadow','shadow'],['edBright','bright'],['edSat','sat'],['edCon','con']].forEach(([id,k])=>{ $(id).oninput=e=>{ ed.st[k]=Number(e.target.value); $(id+'V').textContent=ed.st[k]; edDraw(); }; });
+$('edRot').onclick=()=>{ ed.st.rot=(ed.st.rot+1)%4; const c=ed.st.crop; if(c) ed.st.crop={x:1-c.y-c.h, y:c.x, w:c.h, h:c.w}; if(ed.cropMode){ const t=ed.cropTmp; ed.cropTmp={x:1-t.y-t.h, y:t.x, w:t.h, h:t.w}; } edRebuild(); };
+$('edReset').onclick=()=>{ ed.st={...ED_DEFAULT}; ed.cropMode=false; $('edShadowRow').style.display='none'; edSync(); edRebuild(); };
+$('edCropBtn').onclick=()=>{
+  if(!ed.cropMode){ ed.cropMode=true; ed.cropTmp={...(ed.st.crop||{x:0,y:0,w:1,h:1})}; }
+  else { ed.cropMode=false; const c=ed.cropTmp; ed.st.crop = (c.w>.98 && c.h>.98) ? null : {...c}; edRebuild(); }
+  edSync(); edDraw();
+};
+(()=>{ // 切り取り枠の操作・長押しで元の写真
+  const stage=$('edStage'); let drag=null, hold=0;
+  stage.onpointerdown=e=>{
+    if(!ed.cropMode){ hold=setTimeout(()=>{ ed.showOrig=true; edDraw(); },180); return; }
+    const r=$('edCanvas').getBoundingClientRect(), px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height, c=ed.cropTmp, tol=36/r.width, tolY=36/r.height;
+    const nearL=Math.abs(px-c.x)<tol, nearR=Math.abs(px-(c.x+c.w))<tol, nearT=Math.abs(py-c.y)<tolY, nearB=Math.abs(py-(c.y+c.h))<tolY;
+    let mode=null; if((nearL||nearR)&&(nearT||nearB)) mode=(nearL?'l':'r')+(nearT?'t':'b'); else if(px>c.x&&px<c.x+c.w&&py>c.y&&py<c.y+c.h) mode='move';
+    if(!mode) return; try{ stage.setPointerCapture(e.pointerId); }catch(_){}
+    drag={mode, px, py, c:{...c}, r};
+  };
+  stage.onpointermove=e=>{
+    if(!drag) return; const r=drag.r, px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height, dx=px-drag.px, dy=py-drag.py, o=drag.c, M=.08;
+    let {x,y,w,h}=o;
+    if(drag.mode==='move'){ x=Math.min(1-w,Math.max(0,o.x+dx)); y=Math.min(1-h,Math.max(0,o.y+dy)); }
+    else { let x1=o.x, y1=o.y, x2=o.x+o.w, y2=o.y+o.h;
+      if(drag.mode[0]==='l') x1=Math.min(x2-M,Math.max(0,o.x+dx)); else x2=Math.max(x1+M,Math.min(1,o.x+o.w+dx));
+      if(drag.mode[1]==='t') y1=Math.min(y2-M,Math.max(0,o.y+dy)); else y2=Math.max(y1+M,Math.min(1,o.y+o.h+dy));
+      x=x1; y=y1; w=x2-x1; h=y2-y1; }
+    ed.cropTmp={x,y,w,h}; edCropBox();
+  };
+  const up=()=>{ drag=null; clearTimeout(hold); if(ed.showOrig){ ed.showOrig=false; edDraw(); } };
+  stage.onpointerup=up; stage.onpointercancel=up; stage.onpointerleave=up;
+  addEventListener('resize',()=>{ if($('editSheet').classList.contains('show')) edCropBox(); });
+})();
+
 /* ---------------- くるっと写真カメラ ---------------- */
 const MAX_FRAMES=16, MIN_FRAMES=4, SPIN_SIZE=900, PAGE_SIZE=1600, MAX_PAGES=120;
 let camStream=null, shots=[], camMode='spin';
-const camMax=()=>camMode==='book'?MAX_PAGES:MAX_FRAMES, camMin=()=>camMode==='book'?1:MIN_FRAMES;
+const camMax=()=>camMode==='book'?MAX_PAGES:camMode==='photo'?1:MAX_FRAMES, camMin=()=>camMode==='spin'?MIN_FRAMES:1;
 async function openCam(mode='spin'){
   camMode=mode; shots=[]; drawShots();
-  $('camGuide').innerHTML = mode==='book'
+  $('camGuide').innerHTML = mode==='photo'
+    ? '作品全体が画面に入るように撮ります。明るい場所で、なるべく真上・正面から。自分の影が入っても、あとで「影をとる」で目立たなくできます。'
+    : mode==='book'
     ? '紙全体が画面に入るように、1ページずつ撮ります。明るい場所で、真上から撮るときれいです。'
     : 'まず正面から1枚。そこから作品のまわりを<b>右へ</b>少しずつ回りながら、一周で12〜16枚撮ります（枚数が多いほど、なめらかに回ります）。うすく見える前の写真を目安に、無地の壁や床の前で撮ると背景がきれいに切り抜けます。';
   $('cam').classList.add('show');
@@ -2848,12 +3082,13 @@ async function openCam(mode='spin'){
   }catch(e){
     closeCam();
     toast('カメラを使えなかったので、アルバムから選んでください',3600);
-    const inp = camMode==='book' ? $('fileBookImg') : $('fileSpin'); inp.value=''; inp.click();
+    const inp = camMode==='book' ? $('fileBookImg') : camMode==='photo' ? $('filePhoto') : $('fileSpin'); inp.value=''; inp.click();
   }
+  $('camDone').style.display = mode==='photo' ? 'none' : '';
 }
 function closeCam(){ if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; } $('camVideo').srcObject=null; $('cam').classList.remove('show'); }
 function drawShots(){
-  $('camCount').textContent = camMode==='book' ? `${shots.length} ページ` : `${shots.length} 枚`+(shots.length<12?'（12枚以上がおすすめ）':'');
+  $('camCount').textContent = camMode==='photo' ? '' : camMode==='book' ? `${shots.length} ページ` : `${shots.length} 枚`+(shots.length<12?'（12枚以上がおすすめ）':'');
   $('camDone').disabled = shots.length<camMin();
   const box=$('camThumbs'); box.innerHTML='';
   shots.forEach(s=>{ const i=document.createElement('img'); i.src=s.url; box.appendChild(i); });
@@ -2869,13 +3104,14 @@ $('camShutter').onclick=async()=>{
   if(vr>sr){ cw=v.videoHeight*sr; cx=(v.videoWidth-cw)/2; } else { ch=v.videoWidth/sr; cy=(v.videoHeight-ch)/2; }
   const tmp=document.createElement('canvas'); tmp.width=Math.round(cw); tmp.height=Math.round(ch);
   tmp.getContext('2d').drawImage(v,cx,cy,cw,ch,0,0,tmp.width,tmp.height);
-  const blob=await drawScaled(tmp,tmp.width,tmp.height,camMode==='book'?PAGE_SIZE:SPIN_SIZE);
+  const blob=await drawScaled(tmp,tmp.width,tmp.height,camMode==='book'?PAGE_SIZE:camMode==='photo'?PHOTO_SIZE:SPIN_SIZE);
+  if(camMode==='photo'){ const fl=$('flash'); fl.style.transition='none'; fl.style.opacity=.7; closeCam(); startPhotoAdd(blob); return; }
   shots.push({blob,url:URL.createObjectURL(blob)});
   const fl=$('flash'); fl.style.transition='none'; fl.style.opacity=.7; requestAnimationFrame(()=>{ fl.style.transition='opacity .25s'; fl.style.opacity=0; });
   drawShots();
 };
 $('camClose').onclick=()=>{ shots.forEach(s=>URL.revokeObjectURL(s.url)); shots=[]; closeCam(); };
-$('camAlbum').onclick=()=>{ const inp = camMode==='book' ? $('fileBookImg') : $('fileSpin'); inp.value=''; inp.click(); };
+$('camAlbum').onclick=()=>{ const inp = camMode==='book' ? $('fileBookImg') : camMode==='photo' ? $('filePhoto') : $('fileSpin'); inp.value=''; inp.click(); };
 $('camDone').onclick=()=>{ const s=shots; shots=[]; closeCam(); if(camMode==='book') startBookAdd(s.map(x=>{ URL.revokeObjectURL(x.url); return x.blob; }), true); else startSpinAdd(s); };
 $('fileSpin').onchange=async e=>{
   const files=[...e.target.files].sort((a,b)=>(a.lastModified-b.lastModified)||a.name.localeCompare(b.name)).slice(0,MAX_FRAMES);

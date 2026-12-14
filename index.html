@@ -598,7 +598,7 @@
 
 <!-- 写真を整える -->
 <div id="editSheet">
-  <div class="etop"><button id="edCancel">やめる</button><b>写真を整える</b><button id="edOk">決定</button></div>
+  <div class="etop"><button id="edCancel">やめる</button><b id="edTitle">写真を整える</b><button id="edOk">決定</button></div>
   <div id="edStage"><canvas id="edCanvas"></canvas><div id="edCrop"><i></i><i></i><i></i><i></i></div></div>
   <div id="edHint">写真を長押しすると、元の写真と見くらべられます</div>
   <div class="etools">
@@ -607,6 +607,7 @@
     <button id="edRot">↻ 回転</button>
     <button id="edCropBtn">✂️ 切り取り</button>
     <button id="edReset">↺ 元に戻す</button>
+    <button id="edAll" style="display:none">📚 全ページに同じ色あい</button>
   </div>
   <div class="esliders">
     <label class="esl" id="edShadowRow" style="display:none"><span>影をとる</span><input type="range" id="edShadow" min="0" max="100" value="0"><em id="edShadowV">0</em></label>
@@ -2085,7 +2086,7 @@ function makeBookViewer(container, item, opts={}){
     label(); [0,1].forEach(j=>{ if(j<n) urlOf(j).catch(()=>{}); });
   })();
   layout(); label();
-  return { stop(){ alive=false; ro.disconnect(); box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null; urls.forEach(u=>URL.revokeObjectURL(u)); container.classList.remove('bk'); box.remove(); } };
+  return { get page(){ return Math.max(0, v.idx); }, stop(){ alive=false; ro.disconnect(); box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null; urls.forEach(u=>URL.revokeObjectURL(u)); container.classList.remove('bk'); box.remove(); } };
 }
 
 let vCat='その他';
@@ -2113,7 +2114,8 @@ async function openViewer(item){
   $('vBookOpts').style.display = (item.type==='book' && !readOnly) ? '' : 'none';
   if(item.type==='book' && !readOnly){ vCat=item.category||'その他'; drawCats('vBookCats', ()=>vCat, c=>{ vCat=c; }); }
   $('vArcOpts').style.display = !readOnly ? 'flex' : 'none'; setArcChip(!!item.archived);
-  $('vEditPhoto').style.display = (!readOnly && item.type==='photo') ? '' : 'none';
+  $('vEditPhoto').style.display = (!readOnly && ['photo','book','spin'].includes(item.type)) ? '' : 'none';
+  $('vEditPhoto').textContent = item.type==='book' ? '🎨 このページを整える' : item.type==='spin' ? '🎨 色あいを整える' : '🎨 写真を整える';
   $('vShareOpts').style.display = (!readOnly && myShare() && !item.archived) ? 'flex' : 'none';
   if(item.archived) $('vGo').style.display='none';
   $('vShare').classList.toggle('on', item.shared!==false); $('vShare').textContent = item.shared!==false ? '👪 家族のミュージアムに出しています（タップで部屋だけにする）' : '🏠 わたしの部屋だけ（タップで家族のミュージアムに出す）';
@@ -2169,30 +2171,46 @@ function setArcChip(arc){
   const b=$('vArchive'); b.classList.toggle('on', arc);
   b.textContent = arc ? '📦 収蔵庫にしまってあります（タップで展示する）' : '🖼 展示中（タップで収蔵庫にしまう）';
 }
-// 飾ってある写真を、あとから整え直す（新しい写真で置きかえ、前の写真はドライブのゴミ箱へ）
+// 飾ってある作品の写真を、あとから整え直す（新しい写真で置きかえ、前の写真はドライブのゴミ箱へ）
 $('vEditPhoto').onclick=async()=>{
-  const item=latest(current); if(!item || item.sample || item.pub || item.type!=='photo') return;
-  let blob=null; busy(true,'写真を読み込んでいます…');
-  try{ blob=await getBlobAt(item,0); }catch(e){ if(e instanceof AuthError) needAuth(); }finally{ busy(false); }
-  if(!blob){ toast('写真を読み込めませんでした'); return; }
-  const res=await openEditor(blob,null); if(!res) return;
+  const item=latest(current); if(!item || item.sample || item.pub || !['photo','book','spin'].includes(item.type)) return;
+  const multi=isMulti(item.type), page = item.type==='book' && spinView && spinView.page!==undefined ? spinView.page : 0;
+  let blobs=null; busy(true,'写真を読み込んでいます…');
+  try{ blobs = multi ? await getBlobs(item) : [await getBlobAt(item,0)]; }catch(e){ if(e instanceof AuthError) needAuth(); }finally{ busy(false); }
+  if(!blobs || !blobs.length){ toast('写真を読み込めませんでした'); return; }
+  const n=blobs.length, png = item.type==='spin' && !!item.cutout;
+  const opts = item.type==='book' ? { title:`ページを整える（${page+1}/${n}）`, allPages:n>1, stateOnly:true }
+             : item.type==='spin' ? { title:`色あいを整える（${n}枚すべて）`, stateOnly:true, noGeom:!!item.cutout }
+             : { stateOnly:true };
+  const res=await openEditor(blobs[item.type==='book'?page:0], null, opts); if(!res) return;
+  const next=blobs.slice(), changed=[];
+  busy(true,'整えています…');
+  try{
+    for(let i=0;i<n;i++){
+      if(item.type==='book' && i!==page && !res.all) continue;
+      busy(true, n>1 ? `整えています（${changed.length+1}/${item.type==='book'&&!res.all?1:n}）` : '整えています…');
+      const colorOnly = item.type==='book' && i!==page;
+      next[i]=await applyEdit(blobs[i], res.state, { png, colorOnly }); changed.push(i);
+    }
+  }catch(e){ console.warn(e); busy(false); toast('整えられませんでした'); return; }
   if(item.local){
     const o=(await outboxAll()).find(x=>x.id===item.id);
-    if(o){ o.blob=res.blob; await outboxPut(o); pendingItems=pendingItems.map(x=>x.id===o.id?o:x); }
-    forget(item.id); await closeViewer(); await render(true); const it=allItems().find(x=>x.id===item.id); if(it) openViewer(it); toast('写真を整えました'); return;
+    if(o){ if(multi) o.blobs=next; else o.blob=next[0]; await outboxPut(o); pendingItems=pendingItems.map(x=>x.id===o.id?o:x); }
+    busy(false); forget(item.id); await closeViewer(); await render(true); const it=allItems().find(x=>x.id===item.id); if(it) openViewer(it); toast('整えました'); return;
   }
-  if(!auth.valid){ needAuth(); toast('Googleにつなぎ直してから、もう一度お試しください',3600); return; }
-  busy(true,'整えた写真を保存しています…');
+  if(!auth.valid){ busy(false); needAuth(); toast('Googleにつなぎ直してから、もう一度お試しください',3600); return; }
   try{
-    const base=(item.title||'無題').replace(/[\\/:*?"<>|]/g,'').slice(0,20)+'_'+(item.date||today());
-    const f=await drive.upload(res.blob, base+'.jpg'); cachePut(f.id,res.blob);
-    if(myShare() && item.shared!==false) await drive.setPublic(f.id,true);
-    const old=item.fileId;
-    remote=await drive.mutate(d=>{ const it=d.items.find(x=>x.id===item.id); if(it){ it.fileId=f.id; it.edited=Date.now(); } });
-    saveLocalIndex(); if(old && old!==f.id) drive.trash(old);
+    const base=(item.title||'無題').replace(/[\\/:*?"<>|]/g,'').slice(0,20)+'_'+(item.date||today()), ext=png?'.png':'.jpg';
+    const share = myShare() && item.shared!==false, oldIds=fileIdsOf(item), newIds=oldIds.slice();
+    for(let k=0;k<changed.length;k++){ const i=changed[k];
+      busy(true, changed.length>1 ? `保存しています（${k+1}/${changed.length}）` : '整えた写真を保存しています…');
+      const f=await drive.upload(next[i], base + (n>1?`_${item.type==='book'?'p':''}${String(i+1).padStart(2,'0')}`:'') + ext);
+      cachePut(f.id,next[i]); if(share) await drive.setPublic(f.id,true); newIds[i]=f.id; }
+    remote=await drive.mutate(d=>{ const it=d.items.find(x=>x.id===item.id); if(it){ if(multi) it.fileIds=newIds; else it.fileId=newIds[0]; it.edited=Date.now(); } });
+    saveLocalIndex(); changed.forEach(i=>{ if(oldIds[i] && oldIds[i]!==newIds[i]) drive.trash(oldIds[i]); });
     forget(item.id); await closeViewer(); await render(true);
     const it=allItems().find(x=>x.id===item.id); if(it) openViewer(it);
-    toast('写真を整えました');
+    toast(changed.length>1 ? `${changed.length}枚を整えました` : '整えました');
   }catch(e){ if(e instanceof AuthError) needAuth(); console.warn(e); toast('保存できませんでした'); }
   finally{ busy(false); }
 };
@@ -3012,6 +3030,13 @@ function edProcess(src, cache){
     a[i]=r; a[i+1]=gg; a[i+2]=b; }
   x.putImageData(id,0,0); return out;
 }
+async function applyEdit(blob, state, opt={}){
+  const url=URL.createObjectURL(blob); let img; try{ img=await loadImage(url); } finally{ URL.revokeObjectURL(url); }
+  const save={ img:ed.img, st:ed.st };
+  ed.img=img; ed.st={ ...ED_DEFAULT, ...state, ...(opt.colorOnly ? { rot:0, crop:null } : {}) };
+  try{ const out=edProcess(edSource(4096),{}); return await new Promise(r=>out.toBlob(r, opt.png?'image/png':'image/jpeg', .88)); }
+  finally{ ed.img=save.img; ed.st=save.st; }
+}
 function edRebuild(){ ed.full=null; ed.prev={ src:edSource(900), cache:{} }; edDraw(); }
 function edDraw(){
   if(ed.raf) return;
@@ -3037,11 +3062,14 @@ function edSync(){
   $('edCropBtn').classList.toggle('on',ed.cropMode); $('edCropBtn').textContent = ed.cropMode ? '✓ 切り取りを決める' : '✂️ 切り取り';
   $('edHint').textContent = ed.cropMode ? '四すみや枠を動かして、残したい所を囲んでください' : '写真を長押しすると、元の写真と見くらべられます';
 }
-function openEditor(blob, state){
+function openEditor(blob, state, opts={}){
   return new Promise(async resolve=>{
     const url=URL.createObjectURL(blob);
     try{ ed.img=await loadImage(url); }catch(e){ URL.revokeObjectURL(url); toast('この画像は読み込めませんでした'); resolve(null); return; }
-    ed.url=url; ed.resolve=resolve; ed.st={...ED_DEFAULT, ...(state||{})}; ed.cropMode=false; ed.showOrig=false;
+    ed.url=url; ed.resolve=resolve; ed.st={...ED_DEFAULT, ...(state||{})}; ed.cropMode=false; ed.showOrig=false; ed.opts=opts;
+    $('edTitle').textContent=opts.title||'写真を整える';
+    $('edAll').style.display = opts.allPages ? '' : 'none'; ed.all = !!opts.allPages; $('edAll').classList.toggle('on', ed.all);
+    $('edRot').style.display = $('edCropBtn').style.display = opts.noGeom ? 'none' : '';
     $('edShadowRow').style.display = ed.st.shadow>0 ? 'flex' : 'none';
     $('editSheet').classList.add('show'); edSync(); requestAnimationFrame(edRebuild);
   });
@@ -3053,10 +3081,12 @@ function closeEditor(result){
 $('edCancel').onclick=()=>{ if(ed.cropMode){ ed.cropMode=false; edSync(); edDraw(); return; } closeEditor(null); };
 $('edOk').onclick=async()=>{
   if(ed.cropMode) $('edCropBtn').click();
+  if(ed.opts && ed.opts.stateOnly){ closeEditor({ state:{...ed.st}, all:ed.all }); return; }
   busy(true,'写真を仕上げています…');
   try{ const out=edProcess(edSource(PHOTO_SIZE),{}); const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',.88)); closeEditor({ blob, state:{...ed.st} }); }
   finally{ busy(false); }
 };
+$('edAll').onclick=()=>{ ed.all=!ed.all; $('edAll').classList.toggle('on',ed.all); toast(ed.all?'ほかのページにも同じ色あいの調整をします（回転・切り取りはこのページだけ）':'このページだけ整えます',3200); };
 $('edAuto').onclick=()=>{ ed.st.auto=!ed.st.auto; edSync(); edDraw(); };
 $('edShadowBtn').onclick=()=>{ const row=$('edShadowRow'); if(row.style.display==='none'){ row.style.display='flex'; if(!ed.st.shadow) ed.st.shadow=90; } else { row.style.display='none'; ed.st.shadow=0; } edSync(); edDraw(); };
 [['edShadow','shadow'],['edBright','bright'],['edSat','sat'],['edCon','con']].forEach(([id,k])=>{ $(id).oninput=e=>{ ed.st[k]=Number(e.target.value); $(id+'V').textContent=ed.st[k]; edDraw(); }; });

@@ -468,6 +468,15 @@
   </div>
 </div>
 
+<!-- 確認 -->
+<div class="overlay top" id="confirmSheet" style="z-index:14">
+  <div class="sheet">
+    <h2 id="cfTitle"></h2>
+    <p class="lead" id="cfText"></p>
+    <div class="row"><button class="btn ghost" id="cfNo">やめる</button><button class="btn primary" id="cfYes">はい</button></div>
+  </div>
+</div>
+
 <!-- ホーム画面に追加 -->
 <div class="overlay top" id="homeSheet">
   <div class="sheet">
@@ -2211,6 +2220,7 @@ $('vGo').onclick=async()=>{ const it=current; await closeViewer(); show('listShe
 $('vShare').onclick=async()=>{
   const item=latest(current); if(!item || item.sample || item.pub || !myShare()) return; current=item;
   const on = item.shared===false;   // 切り替え後
+  if(!on && !(await askConfirm('家族のミュージアムから外しますか？', `「${item.title||'無題'}」は、わたしの部屋だけに飾られます。家族からは見えなくなります（あとで、また出せます）。`, '外す'))) return;
   const setChip=v=>{ $('vShare').classList.toggle('on', v); $('vShare').textContent = v ? '👪 家族のミュージアムに出しています（タップで部屋だけにする）' : '🏠 わたしの部屋だけ（タップで家族のミュージアムに出す）'; };
   if(item.local){ const o=(await outboxAll()).find(x=>x.id===item.id); if(o){ o.shared=on; if(on) o.sharedAt=Date.now(); else delete o.sharedAt; await outboxPut(o); pendingItems=pendingItems.map(x=>x.id===o.id?o:x); } item.shared=on; setChip(on); await render(true); toast(on?'家族のミュージアムに出しました':'わたしの部屋だけにしました'); return; }
   if(!auth.valid){ needAuth(); toast('Googleにつなぎ直してから、もう一度お試しください',3600); return; }
@@ -2226,6 +2236,15 @@ function setArcChip(arc){
   const b=$('vArchive'); b.classList.toggle('on', arc);
   b.textContent = arc ? '📦 収蔵庫にしまってあります（タップで展示する）' : '🖼 展示中（タップで収蔵庫にしまう）';
 }
+// 確認の小さな画面（はい／やめる）
+let cfResolve=null;
+function askConfirm(title, text, yes='はい'){
+  return new Promise(res=>{ cfResolve=res; $('cfTitle').textContent=title; $('cfText').textContent=text; $('cfYes').textContent=yes; show('confirmSheet'); });
+}
+const cfDone=v=>{ show('confirmSheet',false); const r=cfResolve; cfResolve=null; r&&r(v); };
+$('cfYes').onclick=()=>cfDone(true); $('cfNo').onclick=()=>cfDone(false);
+$('confirmSheet').addEventListener('click',e=>{ if(e.target.id==='confirmSheet') cfDone(false); });
+
 // 飾ってある作品の写真を、あとから整え直す（新しい写真で置きかえ、前の写真はドライブのゴミ箱へ）
 $('vEditPhoto').onclick=async()=>{
   const item=latest(current); if(!item || item.sample || item.pub || !['photo','book','spin'].includes(item.type)) return;
@@ -2272,6 +2291,7 @@ $('vEditPhoto').onclick=async()=>{
 $('vArchive').onclick=async()=>{
   const item=latest(current); if(!item || item.sample || item.pub) return; current=item;
   const arc=!item.archived;   // 切り替え後
+  if(arc && !(await askConfirm('収蔵庫にしまいますか？', `「${item.title||'無題'}」は、部屋やミュージアムに飾られなくなります。作品の一覧の「収蔵中」からいつでも見られて、また展示に戻せます。`, 'しまう'))) return;
   const after=()=>{ item.archived=arc; setArcChip(arc); $('vShareOpts').style.display=(myShare()&&!arc)?'flex':'none'; $('vGo').style.display='none';
     toast(arc?'収蔵庫にしまいました（一覧からいつでも見られます）':'展示しました',3000); if(listOpen()) drawList(); if(flowOpen()) drawFlow(true); };
   if(item.local){ const o=(await outboxAll()).find(x=>x.id===item.id); if(o){ if(arc) o.archived=true; else delete o.archived; await outboxPut(o); pendingItems=pendingItems.map(x=>x.id===o.id?o:x); } after(); await render(true); return; }
@@ -2506,8 +2526,8 @@ $('codeLogout').onclick=async()=>{
 
 /* ---------------- スマホの「戻る」ボタン ---------------- */
 // 開いている画面の数だけ履歴を積んでおき、戻るで1つずつ閉じる。館内で戻ると「出ますか？」を聞く。
-const NAV_ORDER=['exitSheet','editSheet','cam','guideSheet','codeSheet','termsSheet','joinSheet','nameSheet','inappSheet','homeSheet','bookfull','viewSheet','flowSheet','listSheet','addSheet','familySheet','menuPhoto','menuBook','menu3d','menuSheet','viewInfoSheet'];
-const NAV_CLOSE={ guideSheet:'guideClose_', exitSheet:'exitNo', editSheet:'edCancel', menuPhoto:'menuPhotoCancel', cam:'camClose', joinSheet:()=>($('joinDone').style.display!=='none'?'joinClose':'joinCancel'), nameSheet:'nameSkip', inappSheet:'inappClose',
+const NAV_ORDER=['confirmSheet','exitSheet','editSheet','cam','guideSheet','codeSheet','termsSheet','joinSheet','nameSheet','inappSheet','homeSheet','bookfull','viewSheet','flowSheet','listSheet','addSheet','familySheet','menuPhoto','menuBook','menu3d','menuSheet','viewInfoSheet'];
+const NAV_CLOSE={ confirmSheet:'cfNo', guideSheet:'guideClose_', exitSheet:'exitNo', editSheet:'edCancel', menuPhoto:'menuPhotoCancel', cam:'camClose', joinSheet:()=>($('joinDone').style.display!=='none'?'joinClose':'joinCancel'), nameSheet:'nameSkip', inappSheet:'inappClose',
   homeSheet:'homeClose', viewSheet:'vClose', flowSheet:'flowClose', listSheet:'listClose', addSheet:'addCancel', familySheet:'familyClose',
   menuBook:'menuBookCancel', menu3d:'menu3dCancel', menuSheet:'menuClose', viewInfoSheet:'viewInfoOk',
   termsSheet:()=>($('termsBack').style.display==='none'?null:'termsBack'), codeSheet:()=>null };

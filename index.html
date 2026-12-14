@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>おもいで美術館</title>
+<title>思い出ミュージアム</title>
 <meta name="theme-color" content="#f3ede4">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="おもいで美術館">
+<meta name="apple-mobile-web-app-title" content="思い出ミュージアム">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -258,7 +258,7 @@
 <body>
 <div id="app"></div>
 <header>
-  <h1 id="museumName">おもいで美術館</h1>
+  <h1 id="museumName">思い出ミュージアム</h1>
   <span class="count" id="count"></span>
   <button class="icon-btn" id="openList" aria-label="作品の一覧">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="1.5"/><path d="M14 6h7M14 9.5h5"/><rect x="3" y="13" width="7" height="7" rx="1.5"/><path d="M14 15h7M14 18.5h5"/></svg>
@@ -267,7 +267,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
 </header>
-<div class="modebar" id="modeBar"><button id="modeMine" class="on">わたしの部屋</button><button id="modeFamily">家族の美術館</button></div>
+<div class="modebar" id="modeBar"><button id="modeMine" class="on">わたしの部屋</button><button id="modeFamily">家族のミュージアム</button></div>
 <div id="syncPill"><span class="spin"></span><span id="syncText">ドライブに保存中…</span></div>
 <div id="owlBubble"></div>
 <button id="cmtNotice"></button>
@@ -296,8 +296,8 @@
 <!-- ようこそ・ログイン -->
 <div class="overlay" id="welcomeSheet">
   <div class="sheet">
-    <h2>おもいで美術館へようこそ</h2>
-    <p class="lead">手放す前の思い出の品や、お子さんの絵・工作を写真に残して、あなたの部屋に飾ったり、家族の美術館でみんなと共有したりできます。</p>
+    <h2>思い出ミュージアムへようこそ</h2>
+    <p class="lead">手放す前の思い出の品や、お子さんの絵・工作を写真に残して、あなたの部屋に飾ったり、家族のミュージアムでみんなと共有したりできます。</p>
     <ul class="points">
       <li><span>📷</span><span>スマホで撮るだけ。工作は一周撮ると、くるっと回して見られます。</span></li>
       <li><span>🔒</span><span>作品は<b>あなたのGoogleドライブ</b>だけに保存されます。アプリの提供者には見えません。</span></li>
@@ -322,7 +322,7 @@
       <li><label><input type="checkbox"><span><b>無料の特典です</b>本アプリは整理収納サービスの無料のおまけです。動作やデータの保存を保証するものではなく、ご利用によって生じた損害について、提供者は法令で認められる範囲で責任を負いません。</span></label></li>
       <li><label><input type="checkbox"><span><b>予告なく変更・終了することがあります</b>機能の変更や、サービスの提供終了を予告なく行う場合があります。終了しても、作品の写真はあなたのGoogleドライブに残ります。</span></label></li>
       <li><label><input type="checkbox"><span><b>データはご自身で管理してください</b>作品はあなたのGoogleドライブに保存され、容量もあなたのアカウントのものを使います。写真に残したあと現物を手放すかどうかは、ご自身で判断してください。データが消えても、手放した物は戻りません。</span></label></li>
-      <li><label><input type="checkbox"><span><b>共有するときは気をつけます</b>家族の美術館や「見るだけリンク」の作品は、リンクを知っている人なら見られます。ほかの人が写った写真や、住所・成績などの個人情報を出すときはご注意ください。ほかの人の作品を載せるときは、本人の了解を得てください。</span></label></li>
+      <li><label><input type="checkbox"><span><b>共有するときは気をつけてください</b>家族のミュージアムや「見るだけリンク」の作品は、リンクを知っている人なら見られます。ほかの人が写った写真や、住所・成績などの個人情報を出すときはご注意ください。ほかの人の作品を載せるときは、本人の了解を得てください。</span></label></li>
       <li><label><input type="checkbox"><span><b>プライバシーポリシーを確認しました</b><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>の内容を確認しました。18歳未満の方は、保護者の方の同意を得てご利用ください。</span></label></li>
     </ul>
     <div class="row"><button class="btn ghost" id="termsBack">もどる</button><button class="btn primary" id="termsGo" disabled>同意してはじめる</button></div>
@@ -333,10 +333,10 @@
 <div class="overlay top" id="codeSheet">
   <div class="sheet">
     <h2>招待コードを入力してください</h2>
-    <p class="lead">おもいで美術館は、整理収納サービスをご利用のお客さまとご家族のためのサービスです。担当者からお知らせした招待コードを入力してください（最初の1回だけです）。</p>
+    <p class="lead">思い出ミュージアムは、整理収納サービスをご利用のお客さまとご家族のためのサービスです。担当者からお知らせした招待コードを入力してください（最初の1回だけです）。</p>
     <input type="text" id="inCode" maxlength="14" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
     <div class="note err" id="codeErr" style="display:none"></div>
-    <div class="small" style="text-align:left">ご家族から招待された方は、届いた「家族の美術館への招待」リンクを開くと、コードなしで使えます。</div>
+    <div class="small" style="text-align:left">ご家族から招待された方は、届いた「家族のミュージアムへの招待」リンクを開くと、コードなしで使えます。</div>
     <div class="row"><button class="btn ghost" id="codeLogout">ログアウト</button><button class="btn primary" id="codeGo">はじめる</button></div>
   </div>
 </div>
@@ -344,13 +344,13 @@
 <!-- 戻るボタンで出るとき -->
 <div class="overlay top" id="exitSheet">
   <div class="sheet">
-    <h2>美術館から出ますか？</h2>
+    <h2>ミュージアムから出ますか？</h2>
     <p class="lead">🦉 またいつでも見に来てくださいね。</p>
     <div class="row"><button class="btn ghost" id="exitNo">いいえ</button><button class="btn primary" id="exitYes">はい</button></div>
   </div>
 </div>
 
-<div id="bye"><div class="big">🦉</div><b>ご来館ありがとうございました</b><p>またいつでも見に来てくださいね。<br>もう一度「戻る」を押すと閉じます。</p><button class="btn ghost" id="byeBack" style="max-width:240px">美術館にもどる</button></div>
+<div id="bye"><div class="big">🦉</div><b>ご来館ありがとうございました</b><p>またいつでも見に来てくださいね。<br>もう一度「戻る」を押すと閉じます。</p><button class="btn ghost" id="byeBack" style="max-width:240px">ミュージアムにもどる</button></div>
 
 <!-- LINE などアプリ内ブラウザ -->
 <div class="overlay top" id="inappSheet">
@@ -361,7 +361,7 @@
   </div>
 </div>
 
-<!-- 美術館の名前 -->
+<!-- ミュージアムの名前 -->
 <div class="overlay top" id="nameSheet">
   <div class="sheet">
     <h2>部屋に名前をつけましょう</h2>
@@ -377,11 +377,11 @@
   <div class="sheet">
     <h2>メニュー</h2>
     <div class="meta" id="menuAccount"></div>
-    <button class="choice" id="menuFamily"><span class="ic">👪</span><div><b>家族の美術館・親戚に見せる</b><span id="menuFamilySub">家族みんなで作品を飾れる美術館をつくります。</span></div></button>
+    <button class="choice" id="menuFamily"><span class="ic">👪</span><div><b>家族のミュージアム・親戚に見せる</b><span id="menuFamilySub">家族みんなで作品を飾れるミュージアムをつくります。</span></div></button>
     <button class="choice" id="menuRename"><span class="ic">🏷️</span><div><b>部屋の名前を変える</b><span id="menuNameNow"></span></div></button>
     <a class="choice" id="menuDrive" target="_blank" rel="noopener"><span class="ic">📁</span><div><b>Googleドライブで見る</b><span>保存された写真のファイルを直接見られます。</span></div></a>
     <button class="choice" id="menuHome"><span class="ic">📲</span><div><b>ホーム画面に追加する方法</b><span>アプリのように、すぐ開けるようになります。</span></div></button>
-    <button class="choice" id="menuLogout"><span class="ic">🚪</span><div><b>ログアウト</b><span>この端末から美術館のデータを消します（ドライブの作品は消えません）。</span></div></button>
+    <button class="choice" id="menuLogout"><span class="ic">🚪</span><div><b>ログアウト</b><span>この端末からミュージアムのデータを消します（ドライブの作品は消えません）。</span></div></button>
     <button class="link" id="menuClose">閉じる</button>
     <div class="small"><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></div>
   </div>
@@ -446,10 +446,10 @@
   </div>
 </div>
 
-<!-- 家族の美術館 -->
+<!-- 家族のミュージアム -->
 <div class="overlay" id="familySheet">
   <div class="sheet">
-    <h2 id="familyTitle">家族の美術館</h2>
+    <h2 id="familyTitle">家族のミュージアム</h2>
     <div id="familyBody"></div>
     <button class="link" id="familyClose">閉じる</button>
   </div>
@@ -458,16 +458,16 @@
 <!-- 招待されたとき -->
 <div class="overlay top" id="joinSheet">
   <div class="sheet">
-    <h2>家族の美術館への招待</h2>
+    <h2>家族のミュージアムへの招待</h2>
     <p class="lead" id="joinLead"></p>
     <div id="joinForm">
       <label for="inJoinName">あなたの呼び名（登録した人として表示）</label>
       <input type="text" id="inJoinName" placeholder="例：ママ、おばあちゃん" maxlength="12">
-      <div class="note">参加すると、あなたが飾った作品も家族の美術館に並びます（作品ごとに「飾らない」にもできます）。共有した作品は、リンクを知っている家族や親戚が見られるようになります。</div>
+      <div class="note">参加すると、あなたが飾った作品も家族のミュージアムに並びます（作品ごとに「飾らない」にもできます）。共有した作品は、リンクを知っている家族や親戚が見られるようになります。</div>
       <div class="row"><button class="btn ghost" id="joinCancel">あとで</button><button class="btn primary" id="joinGo">参加する</button></div>
     </div>
     <div id="joinDone" style="display:none">
-      <div class="note">参加しました！最後に、<b>参加したことを家族に知らせてください</b>。このお知らせを家族が開くと、あなたの作品が家族のスマホの美術館にも並ぶようになります。</div>
+      <div class="note">参加しました！最後に、<b>参加したことを家族に知らせてください</b>。このお知らせを家族が開くと、あなたの作品が家族のスマホのミュージアムにも並ぶようになります。</div>
       <div class="row"><a class="btn line" id="joinNotify" target="_blank" rel="noopener">LINEで参加を知らせる</a></div>
       <div class="row"><button class="btn ghost" id="joinCopy">お知らせのリンクをコピー</button></div>
       <button class="link" id="joinClose">閉じる</button>
@@ -478,8 +478,8 @@
 <!-- 見るだけモードの案内 -->
 <div class="overlay" id="viewInfoSheet">
   <div class="sheet">
-    <h2 id="viewInfoTitle">見るだけの美術館</h2>
-    <p class="lead">ご家族から共有された美術館です。ログインしなくても見られます。<br>作品をタップすると、大きく見たり、くるっと回したりできます。</p>
+    <h2 id="viewInfoTitle">見るだけのミュージアム</h2>
+    <p class="lead">ご家族から共有されたミュージアムです。ログインしなくても見られます。<br>作品をタップすると、大きく見たり、くるっと回したりできます。</p>
     <div class="row"><button class="btn primary" id="viewInfoOk">見る</button></div>
     <button class="link" id="viewInfoMine">自分の部屋をつくる</button>
   </div>
@@ -514,7 +514,7 @@
     <div class="opts" id="vSpinOpts" style="display:none"><button class="chip" id="vDir">🔄 回る向きを反転</button></div>
     <div id="vBookOpts" style="display:none"><label>種類</label><div class="opts" id="vBookCats"></div></div>
     <div class="opts" id="vArcOpts" style="display:none"><button class="chip" id="vArchive">🖼 展示中</button></div>
-    <div class="opts" id="vShareOpts" style="display:none"><button class="chip on" id="vShare">👪 家族の美術館に飾る</button></div>
+    <div class="opts" id="vShareOpts" style="display:none"><button class="chip on" id="vShare">👪 家族のミュージアムに飾る</button></div>
     <div id="vComments" style="display:none">
       <h3>💬 家族のコメント</h3>
       <div id="cList"></div>
@@ -560,7 +560,7 @@
 
 <div id="busy"><div><span class="spin"></span><span id="busyText">お待ちください…</span></div></div>
 <div id="toast"></div>
-<div id="loading">美術館をひらいています…</div>
+<div id="loading">ミュージアムをひらいています…</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -571,13 +571,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
    設定（README.md の手順で取得した値を入れてください）
    ====================================================== */
 const GOOGLE_CLIENT_ID = '354587476794-j4lfhu2kd5p79ktivjv3b3mntkmdeg7h.apps.googleusercontent.com';            // 例：1234-abcd.apps.googleusercontent.com
-const GOOGLE_API_KEY = 'AIzaSyBouewQlOzmySBUqPl09iCx1tdggB3-TBE';               // 家族の美術館・見るだけリンク用のAPIキー（README 参照）
+const GOOGLE_API_KEY = 'AIzaSyBouewQlOzmySBUqPl09iCx1tdggB3-TBE';               // 家族のミュージアム・見るだけリンク用のAPIキー（README 参照）
 const BRAND = '';                       // 入口の看板に小さく出す名前（例：整理収納アドバイザー ○○）
 
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const GAPI = (window.OMOIDE_TEST && window.OMOIDE_TEST.gapi) || 'https://www.googleapis.com';
 const GAUTH = (window.OMOIDE_TEST && window.OMOIDE_TEST.auth) || 'https://accounts.google.com/o/oauth2/v2/auth';
-const ROOT_NAME = 'おもいで美術館';
+const ROOT_NAME = '思い出ミュージアム';
 
 
 const $ = id => document.getElementById(id);
@@ -693,11 +693,12 @@ const drive = {
       let f = await this.findOne(`mimeType='application/vnd.google-apps.folder' and trashed=false and appProperties has { key='omoide' and value='root' }`);
       if(!f) f = await gjson('/drive/v3/files?fields=id', { method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({ name: ROOT_NAME, mimeType:'application/vnd.google-apps.folder', appProperties:{omoide:'root'} }) });
+      if(f.name && f.name!==ROOT_NAME){ try{ await gjson('/drive/v3/files/'+f.id+'?fields=id', { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name:ROOT_NAME }) }); }catch(e){} }
       this.folderId=f.id; lsSet('omoide.folder', f.id);
     }
     if(!this.indexId){
       let f = await this.findOne(`'${this.folderId}' in parents and trashed=false and appProperties has { key='omoide' and value='index' }`);
-      if(!f) f = await this.upload(new Blob([JSON.stringify({version:1,name:'',items:[]})],{type:'application/json'}), '美術館のデータ（消さないでください）.json', 'index');
+      if(!f) f = await this.upload(new Blob([JSON.stringify({version:1,name:'',items:[]})],{type:'application/json'}), 'ミュージアムのデータ（消さないでください）.json', 'index');
       this.indexId=f.id; lsSet('omoide.index', f.id);
     }
   },
@@ -737,7 +738,7 @@ const drive = {
   reset(){ this.folderId=null; this.indexId=null; lsSet('omoide.folder',null); lsSet('omoide.index',null); }
 };
 
-/* ---------------- 家族の美術館：公開データの読み書き ---------------- */
+/* ---------------- 家族のミュージアム：公開データの読み書き ---------------- */
 const isMulti = t => t==='spin' || t==='book';
 const fileIdsOf = it => isMulti(it.type) ? (it.fileIds||[]) : [it.fileId].filter(Boolean);
 // 家族や親戚が読む「公開データ」（共有している作品だけ）
@@ -1089,7 +1090,7 @@ function buildRoom(){
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>roomGroup.add(plant(sx*(W/2-.45), sz*(L/2-1.05))));
   // 奥に立てる看板
   const personal = !viewOnly && auth.signedIn && !familyMode();
-  const title = personal ? (museumName ? `${museumName}の おもいで部屋` : 'わたしの おもいで部屋') : (museumName ? `${museumName}の おもいで美術館` : 'おもいで美術館');
+  const title = personal ? (museumName ? `${museumName}の 思い出の部屋` : 'わたしの 思い出の部屋') : (museumName ? `${museumName}の 思い出ミュージアム` : '思い出ミュージアム');
   const lines=[{text:title,size:museumName?70:84,y:BRAND?100:118,bold:true}];
   if(BRAND) lines.push({text:BRAND,size:34,y:180,color:'#9a8571'});
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.6), new THREE.MeshBasicMaterial({map:textTexture(lines,1260,290,{bg:'#fbf8f3',noBorder:true,color:'#7a5a3e'}),toneMapped:false}));
@@ -1170,7 +1171,7 @@ function cutoutCard(spin, dir){
 
 /* ---------- 本棚 ---------- */
 const BOOK_CATS=['アルバム','卒業アルバム','しおり・プログラム','文集・作文','成長の記録','通信簿・賞状','その他'];
-const BOOK_PRIVATE=['成長の記録','通信簿・賞状'];        // 最初は家族の美術館に置かない種類
+const BOOK_PRIVATE=['成長の記録','通信簿・賞状'];        // 最初は家族のミュージアムに置かない種類
 const BOOK_COLORS={'アルバム':0x8b5e3c,'卒業アルバム':0x2f4a6b,'しおり・プログラム':0xc8693f,'文集・作文':0x5f7d4e,'成長の記録':0xc9a227,'通信簿・賞状':0x7a3b4a,'その他':0x6b6b6b};
 const PER_TIER=3, TIERS=3;
 function shelfUnit(x, z, facing){  // facing: 1=+z向き, -1=-z向き
@@ -1181,7 +1182,7 @@ function shelfUnit(x, z, facing){  // facing: 1=+z向き, -1=-z向き
   add(Wd,Ht,.03,back,0,Ht/2,-D/2+.015);
   add(.04,Ht,D,wood,-Wd/2,Ht/2,0); add(.04,Ht,D,wood,Wd/2,Ht/2,0);
   for(let i=0;i<=TIERS;i++) add(Wd,.035,D,wood,0,.06+i*.62,0);
-  const sign=new THREE.Mesh(new THREE.PlaneGeometry(.9,.2), new THREE.MeshBasicMaterial({toneMapped:false,map:textTexture([{text:'おもいでの本棚',size:52,y:72,bold:true}],512,114,{bg:'#fbf8f3',color:'#7a5a3e'})}));
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(.9,.2), new THREE.MeshBasicMaterial({toneMapped:false,map:textTexture([{text:'思い出の本棚',size:52,y:72,bold:true}],512,114,{bg:'#fbf8f3',color:'#7a5a3e'})}));
   sign.position.set(0,Ht+.16,0); sign.userData.ownMat=true; sign.material.userData.ownMap=true; g.add(sign);
   itemsGroup.add(g); return g;
 }
@@ -1245,9 +1246,9 @@ function placeOwl(){
 const owlBubble=document.getElementById('owlBubble'); let owlTimer=null, owlLast='', owlGreeted=false;
 function owlLines(){
   const h=Math.floor(timeState().h)%24;
-  const greet = h<4?'こんばんは。夜ふかしですね。': h<11?'おはようございます。': h<17?'こんにちは。': h<19?'こんばんは。夕方の光がきれいな時間です。':'こんばんは。夜の美術館へようこそ。';
+  const greet = h<4?'こんばんは。夜ふかしですね。': h<11?'おはようございます。': h<17?'こんにちは。': h<19?'こんばんは。夕方の光がきれいな時間です。':'こんばんは。夜のミュージアムへようこそ。';
   const items=allItems().filter(i=>!i.sample), lines=[];
-  const where = viewOnly||familyMode() ? 'この美術館' : 'このお部屋';
+  const where = viewOnly||familyMode() ? 'このミュージアム' : 'このお部屋';
   lines.push(`${greet}館長のホウです。ゆっくり見ていってくださいね。`);
   if(items.length) lines.push(`いま${where}には${items.length}点の作品があります。`);
   else if(!auth.signedIn && !viewOnly) lines.push('いまは見本の展示です。ログインすると、あなたの作品を飾れますよ。');
@@ -1263,7 +1264,7 @@ function owlLines(){
   const spin=items.find(i=>i.type==='spin'); if(spin) lines.push(`「${spin.title||'無題'}」は、台のまわりを歩くと後ろ側も見えますよ。`);
   const book=items.find(i=>i.type==='book'); if(book) lines.push(`奥の本棚の「${book.title||'無題'}」、ぜひ開いてみてください。`);
   if(familyMode()&&!viewOnly) lines.push('ご家族の皆さんの作品が並んでいます。気に入った作品にはコメントをどうぞ。');
-  if(!familyMode()&&!viewOnly&&auth.signedIn) lines.push('ここはあなただけのお部屋です。気が向いたら、家族の美術館にも出品してみてください。');
+  if(!familyMode()&&!viewOnly&&auth.signedIn) lines.push('ここはあなただけのお部屋です。気が向いたら、家族のミュージアムにも出品してみてください。');
   if(viewOnly) lines.push('遠くからようこそ。作品をタップすると、大きく見られますよ。');
   if(visitors.length){ const nm=visitors.map(g=>`${g.userData.sp.kind}の${g.userData.sp.name}さん`).join('と'); lines.push(`今日は森から${nm}が絵を見に来ていますよ。話しかけてみてください。`,`森のなかまも、ときどき作品を見に来るんです。`); }
   else lines.push('森のなかまたちも、ときどき絵を見に来るんですよ。今日はまだ来ていませんね。');
@@ -1306,7 +1307,7 @@ const FRIENDS=[
   {key:'rabbit', name:'ミミ', kind:'うさぎ', emoji:'🐰', fur:0xf4ece2, belly:0xffffff, shirt:0xf2a7b5, ears:'long', tail:'puff', end:'ぴょん',
     own:['にんじん色の作品があると、うれしくなるの','耳をすませると、作品の思い出話が聞こえてくる気がするの']},
   {key:'bear', name:'ゴロー', kind:'くま', emoji:'🐻', fur:0x9a6b45, belly:0xd9b48c, shirt:0x5b8fc9, ears:'round', tail:'stub', end:'クマ',
-    own:['冬眠の前に、いい思い出をたくさん見ておきたいんだ','はちみつ色の光が、この美術館はいいね']},
+    own:['冬眠の前に、いい思い出をたくさん見ておきたいんだ','はちみつ色の光が、このミュージアムはいいね']},
   {key:'fox', name:'コン', kind:'きつね', emoji:'🦊', fur:0xe58a3a, belly:0xfff4e6, shirt:0x4f7a4f, ears:'point', tail:'fox', end:'コン',
     own:['しっぽをふりながら見るのが、ぼくの楽しみ方','作品の前で、ついつい長居しちゃう']},
   {key:'tanuki', name:'ポン太', kind:'たぬき', emoji:'🍃', fur:0x8c7458, belly:0xe9dcc6, shirt:0xd9a441, ears:'round', tail:'big', mask:true, end:'ポン',
@@ -1471,7 +1472,7 @@ function friendTalk(g){
   if(watch && watch===fav) lines.push(`この「${watch.title||'無題'}」、ずっと見てたの${e}`);
   const others=visitors.filter(o=>o!==g).map(o=>o.userData.sp.name);
   if(others.length) lines.push(`今日は${others.join('と')}も来てるよ${e}`);
-  if(h>=19||h<4) lines.push(`夜の美術館って、ちょっとドキドキする${e}`);
+  if(h>=19||h<4) lines.push(`夜のミュージアムって、ちょっとドキドキする${e}`);
   const pool=lines.filter(x=>x!==friendLast); const t=pool[Math.floor(Math.random()*pool.length)];
   friendLast=t; u.hop=performance.now(); say(`${sp.emoji} ${sp.name}（${sp.kind}）`, t, g, .98);
 }
@@ -1670,7 +1671,7 @@ function loop(){
 let remote = { name:'', items:[] };
 let pendingItems = [];
 let lastSig='';
-let roomItems = [], roomMembers = [], roomName = '';     // 家族の美術館（他の人の作品）
+let roomItems = [], roomMembers = [], roomName = '';     // 家族のミュージアム（他の人の作品）
 let viewItems = [], viewName = '';
 let roomComments = [], viewComments = [];                      // 見るだけモード
 const myShare = () => (remote.share && remote.share.enabled) ? remote.share : null;
@@ -1701,7 +1702,7 @@ function myItems(){
   const ids=new Set(remote.items.map(i=>i.id));
   return remote.items.concat(pendingItems.filter(p=>!ids.has(p.id)));
 }
-// 部屋・美術館に飾る作品（収蔵中は除く）
+// 部屋・ミュージアムに飾る作品（収蔵中は除く）
 function allItems(){
   if(viewOnly) return viewItems.slice().sort((a,b)=>(a.created||0)-(b.created||0));
   if(!auth.signedIn) return SAMPLES;
@@ -1729,9 +1730,9 @@ async function render(force=false){
   clampPos(pos);
 }
 function setHeader(){
-  if(viewOnly) $('museumName').textContent = museumName ? `${museumName}の美術館` : 'おもいで美術館';
-  else if(familyMode()) $('museumName').textContent = museumName ? `${museumName}の美術館` : '家族の美術館';
-  else $('museumName').textContent = auth.signedIn ? (museumName ? `${museumName}の部屋` : 'わたしの部屋') : 'おもいで美術館';
+  if(viewOnly) $('museumName').textContent = museumName ? `${museumName}のミュージアム` : '思い出ミュージアム';
+  else if(familyMode()) $('museumName').textContent = museumName ? `${museumName}のミュージアム` : '家族のミュージアム';
+  else $('museumName').textContent = auth.signedIn ? (museumName ? `${museumName}の部屋` : 'わたしの部屋') : '思い出ミュージアム';
   $('bar').classList.toggle('hidden', viewOnly || !auth.signedIn);
   const showMode = !viewOnly && auth.signedIn && !!myShare();
   $('modeBar').classList.toggle('show', showMode); document.body.classList.toggle('has-mode', showMode);
@@ -1807,7 +1808,7 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && auth.
 function openName(){
   $('inName').value=remote.name||''; updateNamePreview(); show('nameSheet'); setTimeout(()=>$('inName').focus(),100);
 }
-function updateNamePreview(){ const v=$('inName').value.trim(); $('namePreview').textContent = v ? `入口の看板：「${v}の おもいで部屋」` : ''; }
+function updateNamePreview(){ const v=$('inName').value.trim(); $('namePreview').textContent = v ? `入口の看板：「${v}の 思い出の部屋」` : ''; }
 $('inName').oninput=updateNamePreview;
 $('nameSkip').onclick=()=>{ show('nameSheet',false); lsSet('omoide.nameAsked','1'); };
 $('nameGo').onclick=async()=>{
@@ -1822,7 +1823,7 @@ $('nameGo').onclick=async()=>{
 $('openMenu').onclick=()=>{
   if(viewOnly){ show('viewInfoSheet'); return; }
   if(!auth.signedIn){ show('welcomeSheet'); return; }
-  $('menuFamilySub').textContent = myShare() ? `「${myShare().roomName||'家族'}」の美術館：家族を招待する・親戚に見せる` : '家族みんなで作品を飾れる美術館をつくります。';
+  $('menuFamilySub').textContent = myShare() ? `「${myShare().roomName||'家族'}」のミュージアム：家族を招待する・親戚に見せる` : '家族みんなで作品を飾れるミュージアムをつくります。';
   $('menuAccount').textContent = auth.email ? `${auth.email} のGoogleドライブに保存しています` : 'Googleドライブに保存しています';
   $('menuNameNow').textContent = remote.name ? `いまの名前：${remote.name}` : 'まだ名前がありません';
   const md=$('menuDrive'); if(drive.folderId){ md.style.display=''; md.href=`https://drive.google.com/drive/folders/${drive.folderId}`; } else md.style.display='none';
@@ -2052,7 +2053,7 @@ async function openViewer(item){
   $('vArcOpts').style.display = !readOnly ? 'flex' : 'none'; setArcChip(!!item.archived);
   $('vShareOpts').style.display = (!readOnly && myShare() && !item.archived) ? 'flex' : 'none';
   if(item.archived) $('vGo').style.display='none';
-  $('vShare').classList.toggle('on', item.shared!==false); $('vShare').textContent = item.shared!==false ? '👪 家族の美術館に出しています（タップで部屋だけにする）' : '🏠 わたしの部屋だけ（タップで家族の美術館に出す）';
+  $('vShare').classList.toggle('on', item.shared!==false); $('vShare').textContent = item.shared!==false ? '👪 家族のミュージアムに出しています（タップで部屋だけにする）' : '🏠 わたしの部屋だけ（タップで家族のミュージアムに出す）';
   $('vDir').classList.toggle('on', (item.spinDir||1)<0);
   $('vDelete').style.display=readOnly?'none':'';
   $('vDelete').classList.remove('armed'); $('vDelete').textContent='削除';
@@ -2090,14 +2091,14 @@ $('vGo').onclick=async()=>{ const it=current; await closeViewer(); show('listShe
 $('vShare').onclick=async()=>{
   const item=latest(current); if(!item || item.sample || item.pub || !myShare()) return; current=item;
   const on = item.shared===false;   // 切り替え後
-  const setChip=v=>{ $('vShare').classList.toggle('on', v); $('vShare').textContent = v ? '👪 家族の美術館に出しています（タップで部屋だけにする）' : '🏠 わたしの部屋だけ（タップで家族の美術館に出す）'; };
-  if(item.local){ const o=(await outboxAll()).find(x=>x.id===item.id); if(o){ o.shared=on; if(on) o.sharedAt=Date.now(); else delete o.sharedAt; await outboxPut(o); pendingItems=pendingItems.map(x=>x.id===o.id?o:x); } item.shared=on; setChip(on); await render(true); toast(on?'家族の美術館に出しました':'わたしの部屋だけにしました'); return; }
+  const setChip=v=>{ $('vShare').classList.toggle('on', v); $('vShare').textContent = v ? '👪 家族のミュージアムに出しています（タップで部屋だけにする）' : '🏠 わたしの部屋だけ（タップで家族のミュージアムに出す）'; };
+  if(item.local){ const o=(await outboxAll()).find(x=>x.id===item.id); if(o){ o.shared=on; if(on) o.sharedAt=Date.now(); else delete o.sharedAt; await outboxPut(o); pendingItems=pendingItems.map(x=>x.id===o.id?o:x); } item.shared=on; setChip(on); await render(true); toast(on?'家族のミュージアムに出しました':'わたしの部屋だけにしました'); return; }
   if(!auth.valid){ needAuth(); toast('Googleにつなぎ直してから、もう一度お試しください',3600); return; }
-  busy(true, on ? '家族の美術館に出しています…' : 'わたしの部屋だけにしています…');
+  busy(true, on ? '家族のミュージアムに出しています…' : 'わたしの部屋だけにしています…');
   try{
     for(const fid of fileIdsOf(item)) await drive.setPublic(fid, on);
     remote=await drive.mutate(d=>{ const it=d.items.find(x=>x.id===item.id); if(it){ if(on){ delete it.shared; it.sharedAt=Date.now(); } else { it.shared=false; delete it.sharedAt; } } });
-    saveLocalIndex(); item.shared=on; setChip(on); await render(true); toast(on?'家族の美術館に出しました':'わたしの部屋だけにしました');
+    saveLocalIndex(); item.shared=on; setChip(on); await render(true); toast(on?'家族のミュージアムに出しました':'わたしの部屋だけにしました');
   }catch(e){ if(e instanceof AuthError) needAuth(); toast('変更できませんでした'); }
   finally{ busy(false); }
 };
@@ -2146,13 +2147,13 @@ $('vDelete').onclick=async()=>{
   finally{ busy(false); }
 };
 
-/* ---------------- 家族の美術館 ---------------- */
+/* ---------------- 家族のミュージアム ---------------- */
 function lineHref(text){ return 'https://line.me/R/msg/text/?'+encodeURIComponent(text); }
 async function copyText(t){ try{ await navigator.clipboard.writeText(t); toast('コピーしました'); }catch(e){ toast('コピーできませんでした'); } }
 async function setMode(m){
   mode = (m==='family' && myShare()) ? 'family' : 'mine'; lsSet('omoide.mode', mode);
   setHeader();
-  if(mode==='family' && auth.valid){ busy(true,'家族の美術館を読み込んでいます…'); try{ await refreshRoom(); }catch(e){ toast('家族の美術館を読み込めませんでした'); } finally{ busy(false); } }
+  if(mode==='family' && auth.valid){ busy(true,'家族のミュージアムを読み込んでいます…'); try{ await refreshRoom(); }catch(e){ toast('家族のミュージアムを読み込めませんでした'); } finally{ busy(false); } }
   await render(true); resetView();
 }
 $('modeMine').onclick=()=>setMode('mine');
@@ -2161,30 +2162,30 @@ $('menuFamily').onclick=()=>{ show('menuSheet',false); openFamily(); };
 $('familyClose').onclick=()=>show('familySheet',false);
 function openFamily(){
   const sh=myShare(), box=$('familyBody');
-  if(!API_KEY){ box.innerHTML='<div class="note err">家族の美術館を使うには、アプリの設定（APIキー）が必要です。</div>'; show('familySheet'); return; }
+  if(!API_KEY){ box.innerHTML='<div class="note err">家族のミュージアムを使うには、アプリの設定（APIキー）が必要です。</div>'; show('familySheet'); return; }
   if(!sh){
-    $('familyTitle').textContent='家族の美術館をつくる';
-    box.innerHTML=`<p class="lead">家族それぞれが自分のスマホから作品を飾り、みんなの作品が並ぶ美術館です。遠くの親戚には「見るだけ」のリンクも送れます。</p>
+    $('familyTitle').textContent='家族のミュージアムをつくる';
+    box.innerHTML=`<p class="lead">家族それぞれが自分のスマホから作品を飾り、みんなの作品が並ぶミュージアムです。遠くの親戚には「見るだけ」のリンクも送れます。</p>
       <label for="inMyName">あなたの呼び名（登録した人として表示）</label><input type="text" id="inMyName" placeholder="例：パパ" maxlength="12">
-      <label for="inRoomName">美術館の名前</label><input type="text" id="inRoomName" placeholder="例：中島家" maxlength="20" value="${esc(remote.name||'')}">
-      <div class="note">今飾っている作品も美術館に並びます（作品ごとに「飾らない」にもできます）。共有した作品は、リンクを知っている家族や親戚が見られるようになります。</div>
-      <div class="row"><button class="btn primary" id="familyCreate">家族の美術館をつくる</button></div>`;
+      <label for="inRoomName">ミュージアムの名前</label><input type="text" id="inRoomName" placeholder="例：中島家" maxlength="20" value="${esc(remote.name||'')}">
+      <div class="note">今飾っている作品もミュージアムに並びます（作品ごとに「飾らない」にもできます）。共有した作品は、リンクを知っている家族や親戚が見られるようになります。</div>
+      <div class="row"><button class="btn primary" id="familyCreate">家族のミュージアムをつくる</button></div>`;
     $('familyCreate').onclick=async()=>{
       const n=$('inMyName').value.trim(), r=$('inRoomName').value.trim();
       if(!n){ $('inMyName').focus(); return; } if(!r){ $('inRoomName').focus(); return; }
       if(!auth.valid){ needAuth(); toast('Googleにつなぎ直してから、もう一度お試しください',3600); return; }
-      try{ await enableShare(n, r, []); toast('家族の美術館ができました'); await setMode('family'); openFamily(); }
-      catch(e){ if(e instanceof AuthError) needAuth(); console.warn(e); toast('美術館をつくれませんでした'); }
+      try{ await enableShare(n, r, []); toast('家族のミュージアムができました'); await setMode('family'); openFamily(); }
+      catch(e){ if(e instanceof AuthError) needAuth(); console.warn(e); toast('ミュージアムをつくれませんでした'); }
     };
   } else {
-    $('familyTitle').textContent=`「${sh.roomName||'家族'}」の美術館`;
+    $('familyTitle').textContent=`「${sh.roomName||'家族'}」のミュージアム`;
     const names=[sh.name||'わたし'].concat(roomMembers.map(m=>m.name));
     const inv=inviteUrl(sh.publicId), vw=viewUrl(sh.publicId);
     box.innerHTML=`<div class="meta">メンバー（${names.length}人）</div><div class="members">${names.map((x,i)=>`<span>${esc(x)}${i===0?'（わたし）':''}</span>`).join('')}</div>
       <div class="sharebox"><b>👪 家族を招待する</b><p>家族が開いてGoogleでログインし「参加する」を押すと、自分の作品も飾れるようになります。</p><p class="minor-note" style="font-size:12px;color:var(--muted);margin:6px 0 8px">※ 18歳未満のご家族を招待する場合は、招待する方が保護者として利用に同意したものとします。</p>
-        <div class="row"><a class="btn line sm" target="_blank" rel="noopener" href="${lineHref(`「${sh.roomName||'家族'}」の家族の美術館に招待します。開いてGoogleでログインし、「参加する」を押してください。\n${inv}`)}">LINEで招待</a><button class="btn ghost sm" id="copyInvite">リンクをコピー</button></div></div>
-      <div class="sharebox"><b>👀 親戚に見せる（見るだけ）</b><p>ログインなしで、美術館に並んだ作品を見られます。作品の追加や変更はできません。</p>
-        <div class="row"><a class="btn line sm" target="_blank" rel="noopener" href="${lineHref(`${sh.roomName||'家族'}の「おもいで美術館」です。ログインなしで見られます。\n${vw}`)}">LINEで送る</a><button class="btn ghost sm" id="copyView">リンクをコピー</button></div></div>
+        <div class="row"><a class="btn line sm" target="_blank" rel="noopener" href="${lineHref(`「${sh.roomName||'家族'}」の家族のミュージアムに招待します。開いてGoogleでログインし、「参加する」を押してください。\n${inv}`)}">LINEで招待</a><button class="btn ghost sm" id="copyInvite">リンクをコピー</button></div></div>
+      <div class="sharebox"><b>👀 親戚に見せる（見るだけ）</b><p>ログインなしで、ミュージアムに並んだ作品を見られます。作品の追加や変更はできません。</p>
+        <div class="row"><a class="btn line sm" target="_blank" rel="noopener" href="${lineHref(`${sh.roomName||'家族'}の「思い出ミュージアム」です。ログインなしで見られます。\n${vw}`)}">LINEで送る</a><button class="btn ghost sm" id="copyView">リンクをコピー</button></div></div>
       <div class="row"><button class="btn ghost sm" id="familyRefresh">最新にする</button><button class="btn danger sm" id="familyStop">共有をやめる</button></div>`;
     $('copyInvite').onclick=()=>copyText(inv);
     $('copyView').onclick=()=>copyText(vw);
@@ -2201,12 +2202,12 @@ function openFamily(){
 }
 // 共有を始める：公開データを作り、共有する作品をリンクで見られるようにする
 async function enableShare(name, roomNm, members){
-  busy(true,'家族の美術館を準備しています…');
+  busy(true,'家族のミュージアムを準備しています…');
   try{
     await drive.ensure();
     const d=await drive.readIndex();
     let pid=d.share && d.share.publicId;
-    if(!pid){ const f=await drive.upload(new Blob(['{}'],{type:'application/json'}), '家族の美術館の公開データ（消さないでください）.json', 'public'); pid=f.id; }
+    if(!pid){ const f=await drive.upload(new Blob(['{}'],{type:'application/json'}), '家族のミュージアムの公開データ（消さないでください）.json', 'public'); pid=f.id; }
     await drive.setPublic(pid, true);
     const items=d.items.filter(it=>it.shared!==false); let i=0;
     for(const it of items){ busy(true,`作品を共有しています（${++i}/${items.length}）`); for(const fid of fileIdsOf(it)) await drive.setPublic(fid,true); }
@@ -2235,14 +2236,14 @@ async function handleJoin(id){
   const rn = (inv.room&&inv.room.name) || inv.museum || '家族';
   if(sh){
     if((sh.members||[]).includes(id)){ toast(`${inv.name||'家族'}さんとは、もうつながっています`); return; }
-    busy(true,'家族の美術館につないでいます…');
-    try{ remote=await drive.mutate(d=>{ d.share.members=[...new Set([...(d.share.members||[]), id])]; }); saveLocalIndex(); await setMode('family'); toast(`${inv.name||'家族'}さんの作品が美術館に並びました`,4000); }
+    busy(true,'家族のミュージアムにつないでいます…');
+    try{ remote=await drive.mutate(d=>{ d.share.members=[...new Set([...(d.share.members||[]), id])]; }); saveLocalIndex(); await setMode('family'); toast(`${inv.name||'家族'}さんの作品がミュージアムに並びました`,4000); }
     catch(e){ if(e instanceof AuthError) needAuth(); toast('つなげませんでした'); }
     finally{ busy(false); }
     return;
   }
   joinTarget={ id, roomName:rn, access:inv.access||null };
-  $('joinLead').textContent=`${inv.name||'ご家族'}さんから「${rn}」の家族の美術館に招待されています。`;
+  $('joinLead').textContent=`${inv.name||'ご家族'}さんから「${rn}」の家族のミュージアムに招待されています。`;
   $('joinForm').style.display=''; $('joinDone').style.display='none'; $('inJoinName').value='';
   show('joinSheet');
 }
@@ -2255,7 +2256,7 @@ $('joinGo').onclick=async()=>{
     await enableShare(n, joinTarget.roomName, [joinTarget.id]);
     await setMode('family');
     const sh=myShare(), url=inviteUrl(sh.publicId);
-    const msg=`「${sh.roomName||'家族'}」の美術館に参加しました（${n}）。このリンクを開くと、わたしの作品も家族の美術館に並びます。\n${url}`;
+    const msg=`「${sh.roomName||'家族'}」のミュージアムに参加しました（${n}）。このリンクを開くと、わたしの作品も家族のミュージアムに並びます。\n${url}`;
     $('joinNotify').href=lineHref(msg); $('joinCopy').onclick=()=>copyText(url);
     $('joinForm').style.display='none'; $('joinDone').style.display='';
     if(joinTarget.access){ const list=await loadCodes(); if(list && list.has(joinTarget.access) && !(remote.access&&list.has(remote.access.h))) await adoptAccess(joinTarget.access,'family'); }
@@ -2289,7 +2290,7 @@ async function checkAccess(){
   if(list===undefined){ if(lsGet('omoide.accessOK')==='1') return true; showCodeSheet('いまは確認できませんでした。電波のよいところで開き直してください。'); return false; }
   const mine=remote.access&&remote.access.h;
   if(mine && list.has(mine)){ lsSet('omoide.accessOK','1'); return true; }
-  // 家族の美術館のだれかが有効なコードを持っていれば、そのまま使える
+  // 家族のミュージアムのだれかが有効なコードを持っていれば、そのまま使える
   if(myShare()){ try{ const map=await refreshRoom(); for(const [,pj] of (map||[])){ if(pj && pj.access && list.has(pj.access)){ await adoptAccess(pj.access,'family'); await render(true); return true; } } }catch(e){} }
   lsSet('omoide.accessOK',null);
   showCodeSheet(mine ? 'このコードは使えなくなりました。担当者にお問い合わせください。' : '');
@@ -2313,7 +2314,7 @@ $('codeGo').onclick=async()=>{
     const [h, list]=await Promise.all([codeHash(c), loadCodes()]);
     if(list===undefined){ e.style.display='block'; e.textContent='確認できませんでした。電波のよいところで、もう一度お試しください。'; return; }
     if(list===null || list.has(h)){
-      await adoptAccess(h,'code'); show('codeSheet',false); gateOpen=false; toast('ようこそ、おもいで美術館へ！',3000);
+      await adoptAccess(h,'code'); show('codeSheet',false); gateOpen=false; toast('ようこそ、思い出ミュージアムへ！',3000);
       if(!remote.name && lsGet('omoide.nameAsked')!=='1') openName();
       return;
     }
@@ -2571,7 +2572,7 @@ function drawFlow(keep){
   drawFilterChips('flowFilters');
   fl.items=listItems(); box.innerHTML=''; fl.cards=[];
   const real=fl.items.filter(i=>!i.sample).length;
-  $('flowTitle').textContent = canFilter() ? (listFilter==='arc'?'収蔵庫':listFilter==='show'?'展示中の作品':'わたしの作品') : (familyMode()?'美術館の作品':'作品');
+  $('flowTitle').textContent = canFilter() ? (listFilter==='arc'?'収蔵庫':listFilter==='show'?'展示中の作品':'わたしの作品') : (familyMode()?'ミュージアムの作品':'作品');
   if(!fl.items.length){ box.innerHTML=`<div class="fempty">${listFilter==='arc'&&canFilter()?'収蔵庫は空です。':'まだ作品がありません。'}</div>`; $('flowInfo').innerHTML=''; $('flowScrub').max=0; $('flowPos').textContent='0'; $('flowCount').textContent='0'; return; }
   fl.size=Math.min(box.clientWidth*.56, box.clientHeight*.58, 300);
   fl.items.forEach((it,i)=>{
@@ -2602,7 +2603,7 @@ function layoutFlow(){
 function flowInfo(){
   const it=fl.items[Math.round(fl.pos)]; if(!it){ $('flowInfo').innerHTML=''; return; }
   const meta=[it.author?'作：'+esc(it.author):'', esc(fmtDate(it.date)||''), it.type==='book'?'📚 '+esc(it.category||'本棚'):(TYPE_LABEL[it.type]||'')].filter(Boolean).join('・');
-  let st=''; if(canFilter()) st = it.archived ? '📦 収蔵庫にしまってあります' : (myShare()&&it.shared!==false ? '🖼 展示中・👪 家族の美術館に出品中' : '🖼 部屋に展示中');
+  let st=''; if(canFilter()) st = it.archived ? '📦 収蔵庫にしまってあります' : (myShare()&&it.shared!==false ? '🖼 展示中・👪 家族のミュージアムに出品中' : '🖼 部屋に展示中');
   else if(it.ownerName) st=`${esc(it.ownerName)}さんの作品`;
   $('flowInfo').innerHTML=`<b>${esc(it.title||'無題')}</b><div class="fm">${meta}</div>${st?`<span class="fs">${st}</span>`:''}`;
 }
@@ -2808,9 +2809,9 @@ $('addSave').onclick=async()=>{
   await outboxPut(item);
   pendingItems.push(item);
   await render(); visit(item.id);
-  const where = !myShare() ? '' : (item.shared===false ? 'わたしの部屋の' : '家族の美術館の');
+  const where = !myShare() ? '' : (item.shared===false ? 'わたしの部屋の' : '家族のミュージアムの');
   toast(p.type==='photo' ? `${where}壁に飾りました` : p.type==='book' ? `${where}本棚に入れました` : `${where}台の上に飾りました`);
-  // わたしの部屋だけの作品を家族の美術館で飾った場合などは、見える方へ移動
+  // わたしの部屋だけの作品を家族のミュージアムで飾った場合などは、見える方へ移動
   if(familyMode() && item.shared===false){ await setMode('mine'); visit(item.id); }
   sync();
 };
@@ -2987,7 +2988,7 @@ function refreshBookOpts(){
 function refreshShareChip(){
   const p=pending; if(!p) return;
   $('optShare').classList.toggle('on', !!p.share);
-  $('optShare').textContent = p.share ? '👪 家族の美術館にも飾る（タップでわたしの部屋だけに）' : '🏠 わたしの部屋だけに飾る（タップで家族の美術館にも）';
+  $('optShare').textContent = p.share ? '👪 家族のミュージアムにも飾る（タップでわたしの部屋だけに）' : '🏠 わたしの部屋だけに飾る（タップで家族のミュージアムにも）';
 }
 function refreshBookPreview(){
   const p=pending; if(!p || p.type!=='book') return;
@@ -3008,8 +3009,8 @@ $('optShare').onclick=()=>{ const p=pending; if(!p) return; p.share=!p.share; p.
     await render(true); resetView();
     $('loading').classList.add('hide'); loop();
     setTimeout(()=>{ if(!owlGreeted){ owlGreeted=true; owlTalk(true); } }, 2500);
-    if(!viewItems.length) busy(true,'美術館を読み込んでいます…');
-    try{ await refreshRoom(); await render(); if(!viewItems.length && !viewName) toast('この美術館は見つかりませんでした（共有が終わった可能性があります）',5000); }
+    if(!viewItems.length) busy(true,'ミュージアムを読み込んでいます…');
+    try{ await refreshRoom(); await render(); if(!viewItems.length && !viewName) toast('このミュージアムは見つかりませんでした（共有が終わった可能性があります）',5000); }
     catch(e){ toast(String(e.message)==='network'?'オフラインのため、前回の内容を表示しています':'読み込めませんでした',4000); }
     finally{ busy(false); }
     return;
@@ -3029,7 +3030,7 @@ $('optShare').onclick=()=>{ const p=pending; if(!p) return; p.share=!p.share; p.
   if(result==='scope'){ show('welcomeSheet'); $('loginErr').style.display='block'; $('loginErr').textContent='「Googleドライブのファイルの作成・編集」にチェックを入れて、もう一度ログインしてください。'; return; }
   if(!auth.signedIn){
     show('welcomeSheet'); if(isInApp) show('inappSheet');
-    if(lsGet('omoide.pendingJoin')){ $('loginErr').style.display='block'; $('loginErr').classList.remove('err'); $('loginErr').textContent='家族の美術館に招待されています。Googleでログインすると参加できます。'; }
+    if(lsGet('omoide.pendingJoin')){ $('loginErr').style.display='block'; $('loginErr').classList.remove('err'); $('loginErr').textContent='家族のミュージアムに招待されています。Googleでログインすると参加できます。'; }
     return;
   }
 

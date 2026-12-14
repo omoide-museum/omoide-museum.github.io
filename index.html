@@ -303,6 +303,7 @@
       <li><span>🔒</span><span>作品は<b>あなたのGoogleドライブ</b>だけに保存されます。アプリの提供者には見えません。</span></li>
       <li><span>📱</span><span>機種変更しても、同じGoogleアカウントでログインすればそのまま見られます。</span></li>
     </ul>
+    <div class="note" id="codeReady" style="display:none">🎫 招待コードを受け取りました。Googleでログインすると、そのまま使えます。</div>
     <button class="btn google" id="loginBtn">
       <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
       Googleでログインしてはじめる
@@ -571,6 +572,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
    設定（README.md の手順で取得した値を入れてください）
    ====================================================== */
 const GOOGLE_CLIENT_ID = '354587476794-j4lfhu2kd5p79ktivjv3b3mntkmdeg7h.apps.googleusercontent.com';            // 例：1234-abcd.apps.googleusercontent.com
+// 招待コードの一覧（ヨウコさんの管理シートのGAS）。空のときは codes.json を使う
+const CODES_API = '';
 const GOOGLE_API_KEY = 'AIzaSyBouewQlOzmySBUqPl09iCx1tdggB3-TBE';               // 家族のミュージアム・見るだけリンク用のAPIキー（README 参照）
 const BRAND = '';                       // 入口の看板に小さく出す名前（例：整理収納アドバイザー ○○）
 
@@ -596,7 +599,9 @@ const APP_URL = location.origin + location.pathname;
 const params = new URLSearchParams(location.search);
 const viewId = params.get('view');                 // 見るだけリンクで開いたとき
 const viewOnly = !!viewId;
+if(params.get('code')){ lsSet('omoide.pendingCode', params.get('code')); if(!params.get('join')) history.replaceState(null,'',location.pathname); }
 if(params.get('join')) lsSet('omoide.pendingJoin', params.get('join'));
+{ const cr=document.getElementById('codeReady'); if(cr && lsGet('omoide.pendingCode')) cr.style.display='block'; }
 if(params.get('join')) history.replaceState(null,'',location.pathname);
 let mode = lsGet('omoide.mode')==='family' ? 'family' : 'mine';   // 'mine' | 'family'
 const inviteUrl = id => `${APP_URL}?join=${encodeURIComponent(id)}&openExternalBrowser=1`;
@@ -1822,7 +1827,7 @@ $('nameGo').onclick=async()=>{
 };
 $('openMenu').onclick=()=>{
   if(viewOnly){ show('viewInfoSheet'); return; }
-  if(!auth.signedIn){ show('welcomeSheet'); return; }
+  if(!auth.signedIn){ $('codeReady').style.display = lsGet('omoide.pendingCode') ? 'block' : 'none'; show('welcomeSheet'); return; }
   $('menuFamilySub').textContent = myShare() ? `「${myShare().roomName||'家族'}」のミュージアム：家族を招待する・親戚に見せる` : '家族みんなで作品を飾れるミュージアムをつくります。';
   $('menuAccount').textContent = auth.email ? `${auth.email} のGoogleドライブに保存しています` : 'Googleドライブに保存しています';
   $('menuNameNow').textContent = remote.name ? `いまの名前：${remote.name}` : 'まだ名前がありません';
@@ -2275,12 +2280,17 @@ async function codeHash(code){
   return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
 async function loadCodes(){   // Set=有効なコード, null=制限なし, undefined=読めなかった
+  const api = (window.OMOIDE_TEST && window.OMOIDE_TEST.codesApi!==undefined) ? window.OMOIDE_TEST.codesApi : CODES_API;
+  if(api){   // 管理シートが正。読めないときは「確認できなかった」扱い
+    try{ const r=await fetch(api+(api.includes('?')?'&':'?')+'mode=codes&t='+Date.now(), {cache:'no-store'}); if(!r.ok) return undefined;
+      const j=await r.json(); if(!j || !Array.isArray(j.codes)) return undefined; return new Set(j.codes.map(c=>c.h).filter(Boolean)); }catch(e){ return undefined; }
+  }
   try{ const r=await fetch('codes.json?t='+Date.now(), {cache:'no-store'}); if(r.status===404) return null; if(!r.ok) return undefined;
     const j=await r.json(); return new Set((j.codes||[]).map(c=>c.h).filter(Boolean)); }catch(e){ return undefined; }
 }
 async function adoptAccess(h, via){
   try{ remote=await drive.mutate(d=>{ d.access={ h, via, at:Date.now() }; }); saveLocalIndex(); }catch(e){ if(e instanceof AuthError) needAuth(); }
-  lsSet('omoide.accessOK','1');
+  lsSet('omoide.accessOK','1'); lsSet('omoide.pendingCode',null);
 }
 let gateOpen=false;
 async function checkAccess(){
@@ -2289,7 +2299,7 @@ async function checkAccess(){
   if(list===null) return true;
   if(list===undefined){ if(lsGet('omoide.accessOK')==='1') return true; showCodeSheet('いまは確認できませんでした。電波のよいところで開き直してください。'); return false; }
   const mine=remote.access&&remote.access.h;
-  if(mine && list.has(mine)){ lsSet('omoide.accessOK','1'); return true; }
+  if(mine && list.has(mine)){ lsSet('omoide.accessOK','1'); lsSet('omoide.pendingCode',null); return true; }
   // 家族のミュージアムのだれかが有効なコードを持っていれば、そのまま使える
   if(myShare()){ try{ const map=await refreshRoom(); for(const [,pj] of (map||[])){ if(pj && pj.access && list.has(pj.access)){ await adoptAccess(pj.access,'family'); await render(true); return true; } } }catch(e){} }
   lsSet('omoide.accessOK',null);
@@ -2298,7 +2308,13 @@ async function checkAccess(){
 }
 function showCodeSheet(msg){
   gateOpen=true; $('inCode').value=''; const e=$('codeErr'); e.style.display=msg?'block':'none'; e.textContent=msg||'';
-  show('codeSheet'); setTimeout(()=>$('inCode').focus(),150);
+  show('codeSheet');
+  const pc=normCode(lsGet('omoide.pendingCode')||'');
+  if(pc.length===8){   // QRや案内リンクで受け取ったコードは自動で入れて確認する
+    lsSet('omoide.pendingCode',null);
+    $('inCode').value=pc.slice(0,4)+'-'+pc.slice(4);
+    setTimeout(()=>$('codeGo').click(),300);
+  } else setTimeout(()=>$('inCode').focus(),150);
 }
 async function afterGate(){
   const ok=await checkAccess();

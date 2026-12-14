@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>招待コードの発行（思い出ミュージアム）</title>
+<title>招待コードの発行（おもいでミュージアム）</title>
 <style>
   :root{--ink:#3a2e25;--muted:#8a7a6b;--accent:#c8693f;--line:#e6dccd;--paper:#fbf7ef}
   *{box-sizing:border-box}
@@ -33,7 +33,7 @@
 <body>
 <main>
   <h1>🔑 招待コードの発行</h1>
-  <p class="lead">思い出ミュージアムをお客さまに使ってもらうための招待コードを作るページです（スタッフ用）。このページ自体には何も保存されません。コードは <b>codes.json</b> に入れたときに有効になります。</p>
+  <p class="lead">おもいでミュージアムをお客さまに使ってもらうための招待コードを作るページです（スタッフ用）。このページ自体には何も保存されません。コードは <b>codes.json</b> に入れたときに有効になります。</p>
 
   <div class="card">
     <div id="status" class="small">codes.json を読み込んでいます…</div>
@@ -87,7 +87,7 @@ async function codeHash(code){
   const bits=await crypto.subtle.deriveBits({ name:'PBKDF2', salt:enc('omoide-museum-code-v1'), iterations:150000, hash:'SHA-256' }, key, 256);
   return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
-let data={ note:'思い出ミュージアムの招待コード（暗号化したものだけを置いています）', codes:[] };
+let data={ note:'おもいでミュージアムの招待コード（暗号化したものだけを置いています）', codes:[] };
 function drawJson(){ $('json').value=JSON.stringify(data,null,2)+'\n'; }
 function drawList(){
   const t=$('list'); t.innerHTML='';
@@ -117,7 +117,7 @@ $('make').onclick=async()=>{
   data.codes.push({ no, at, h });
   $('madeNo').textContent=no; $('madeCode').textContent=code; $('made').style.display='';
   const url=location.href.replace(/admin\.html.*$/,'');
-  $('msg').value=`思い出ミュージアムのご案内です📷\n思い出の品や作品を写真に残して、スマホの中のミュージアムに飾れます。\n\n① こちらを開いてください\n${url}?openExternalBrowser=1\n② Googleでログイン\n③ 招待コードを入力\n　招待コード：${code}\n\nご家族は、アプリの中の「家族を招待する」から招待すると、コードなしで使えます。\n※ 招待コードは、ご家族以外には教えないでください。`;
+  $('msg').value=`おもいでミュージアムのご案内です📷\n思い出の品や作品を写真に残して、スマホの中のミュージアムに飾れます。\n\n① こちらを開いてください\n${url}?openExternalBrowser=1\n② Googleでログイン\n③ 招待コードを入力\n　招待コード：${code}\n\nご家族は、アプリの中の「家族を招待する」から招待すると、コードなしで使えます。\n※ 招待コードは、ご家族以外には教えないでください。`;
   drawList(); drawJson();
   $('status').innerHTML=`番号 ${no} のコードを作りました。<b class="off">下の③で codes.json を差し替えると使えるようになります。</b>`;
   $('make').disabled=false; $('make').textContent='もう1つ作る';

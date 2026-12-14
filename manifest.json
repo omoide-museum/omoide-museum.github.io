@@ -1,6 +1,6 @@
 {
-  "name": "おもいで美術館",
-  "short_name": "おもいで美術館",
+  "name": "思い出ミュージアム",
+  "short_name": "思い出ミュージアム",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f3ede4",

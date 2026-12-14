@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>思い出ミュージアム</title>
+<title>おもいでミュージアム</title>
 <meta name="theme-color" content="#f3ede4">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="思い出ミュージアム">
+<meta name="apple-mobile-web-app-title" content="おもいでミュージアム">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -258,7 +258,7 @@
 <body>
 <div id="app"></div>
 <header>
-  <h1 id="museumName">思い出ミュージアム</h1>
+  <h1 id="museumName">おもいでミュージアム</h1>
   <span class="count" id="count"></span>
   <button class="icon-btn" id="openList" aria-label="作品の一覧">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="1.5"/><path d="M14 6h7M14 9.5h5"/><rect x="3" y="13" width="7" height="7" rx="1.5"/><path d="M14 15h7M14 18.5h5"/></svg>
@@ -296,7 +296,7 @@
 <!-- ようこそ・ログイン -->
 <div class="overlay" id="welcomeSheet">
   <div class="sheet">
-    <h2>思い出ミュージアムへようこそ</h2>
+    <h2>おもいでミュージアムへようこそ</h2>
     <p class="lead">手放す前の思い出の品や、お子さんの絵・工作を写真に残して、あなたの部屋に飾ったり、家族のミュージアムでみんなと共有したりできます。</p>
     <ul class="points">
       <li><span>📷</span><span>スマホで撮るだけ。工作は一周撮ると、くるっと回して見られます。</span></li>
@@ -333,7 +333,7 @@
 <div class="overlay top" id="codeSheet">
   <div class="sheet">
     <h2>招待コードを入力してください</h2>
-    <p class="lead">思い出ミュージアムは、整理収納サービスをご利用のお客さまとご家族のためのサービスです。担当者からお知らせした招待コードを入力してください（最初の1回だけです）。</p>
+    <p class="lead">おもいでミュージアムは、整理収納サービスをご利用のお客さまとご家族のためのサービスです。担当者からお知らせした招待コードを入力してください（最初の1回だけです）。</p>
     <input type="text" id="inCode" maxlength="14" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
     <div class="note err" id="codeErr" style="display:none"></div>
     <div class="small" style="text-align:left">ご家族から招待された方は、届いた「家族のミュージアムへの招待」リンクを開くと、コードなしで使えます。</div>
@@ -577,7 +577,7 @@ const BRAND = '';                       // 入口の看板に小さく出す名�
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const GAPI = (window.OMOIDE_TEST && window.OMOIDE_TEST.gapi) || 'https://www.googleapis.com';
 const GAUTH = (window.OMOIDE_TEST && window.OMOIDE_TEST.auth) || 'https://accounts.google.com/o/oauth2/v2/auth';
-const ROOT_NAME = '思い出ミュージアム';
+const ROOT_NAME = 'おもいでミュージアム';
 
 
 const $ = id => document.getElementById(id);
@@ -1090,7 +1090,7 @@ function buildRoom(){
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>roomGroup.add(plant(sx*(W/2-.45), sz*(L/2-1.05))));
   // 奥に立てる看板
   const personal = !viewOnly && auth.signedIn && !familyMode();
-  const title = personal ? (museumName ? `${museumName}の 思い出の部屋` : 'わたしの 思い出の部屋') : (museumName ? `${museumName}の 思い出ミュージアム` : '思い出ミュージアム');
+  const title = personal ? (museumName ? `${museumName}の おもいで部屋` : 'わたしの おもいで部屋') : (museumName ? `${museumName}の おもいでミュージアム` : 'おもいでミュージアム');
   const lines=[{text:title,size:museumName?70:84,y:BRAND?100:118,bold:true}];
   if(BRAND) lines.push({text:BRAND,size:34,y:180,color:'#9a8571'});
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.6), new THREE.MeshBasicMaterial({map:textTexture(lines,1260,290,{bg:'#fbf8f3',noBorder:true,color:'#7a5a3e'}),toneMapped:false}));
@@ -1182,7 +1182,7 @@ function shelfUnit(x, z, facing){  // facing: 1=+z向き, -1=-z向き
   add(Wd,Ht,.03,back,0,Ht/2,-D/2+.015);
   add(.04,Ht,D,wood,-Wd/2,Ht/2,0); add(.04,Ht,D,wood,Wd/2,Ht/2,0);
   for(let i=0;i<=TIERS;i++) add(Wd,.035,D,wood,0,.06+i*.62,0);
-  const sign=new THREE.Mesh(new THREE.PlaneGeometry(.9,.2), new THREE.MeshBasicMaterial({toneMapped:false,map:textTexture([{text:'思い出の本棚',size:52,y:72,bold:true}],512,114,{bg:'#fbf8f3',color:'#7a5a3e'})}));
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(.9,.2), new THREE.MeshBasicMaterial({toneMapped:false,map:textTexture([{text:'おもいでの本棚',size:52,y:72,bold:true}],512,114,{bg:'#fbf8f3',color:'#7a5a3e'})}));
   sign.position.set(0,Ht+.16,0); sign.userData.ownMat=true; sign.material.userData.ownMap=true; g.add(sign);
   itemsGroup.add(g); return g;
 }
@@ -1730,9 +1730,9 @@ async function render(force=false){
   clampPos(pos);
 }
 function setHeader(){
-  if(viewOnly) $('museumName').textContent = museumName ? `${museumName}のミュージアム` : '思い出ミュージアム';
+  if(viewOnly) $('museumName').textContent = museumName ? `${museumName}のミュージアム` : 'おもいでミュージアム';
   else if(familyMode()) $('museumName').textContent = museumName ? `${museumName}のミュージアム` : '家族のミュージアム';
-  else $('museumName').textContent = auth.signedIn ? (museumName ? `${museumName}の部屋` : 'わたしの部屋') : '思い出ミュージアム';
+  else $('museumName').textContent = auth.signedIn ? (museumName ? `${museumName}の部屋` : 'わたしの部屋') : 'おもいでミュージアム';
   $('bar').classList.toggle('hidden', viewOnly || !auth.signedIn);
   const showMode = !viewOnly && auth.signedIn && !!myShare();
   $('modeBar').classList.toggle('show', showMode); document.body.classList.toggle('has-mode', showMode);
@@ -1808,7 +1808,7 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && auth.
 function openName(){
   $('inName').value=remote.name||''; updateNamePreview(); show('nameSheet'); setTimeout(()=>$('inName').focus(),100);
 }
-function updateNamePreview(){ const v=$('inName').value.trim(); $('namePreview').textContent = v ? `入口の看板：「${v}の 思い出の部屋」` : ''; }
+function updateNamePreview(){ const v=$('inName').value.trim(); $('namePreview').textContent = v ? `入口の看板：「${v}の おもいで部屋」` : ''; }
 $('inName').oninput=updateNamePreview;
 $('nameSkip').onclick=()=>{ show('nameSheet',false); lsSet('omoide.nameAsked','1'); };
 $('nameGo').onclick=async()=>{
@@ -2185,7 +2185,7 @@ function openFamily(){
       <div class="sharebox"><b>👪 家族を招待する</b><p>家族が開いてGoogleでログインし「参加する」を押すと、自分の作品も飾れるようになります。</p><p class="minor-note" style="font-size:12px;color:var(--muted);margin:6px 0 8px">※ 18歳未満のご家族を招待する場合は、招待する方が保護者として利用に同意したものとします。</p>
         <div class="row"><a class="btn line sm" target="_blank" rel="noopener" href="${lineHref(`「${sh.roomName||'家族'}」の家族のミュージアムに招待します。開いてGoogleでログインし、「参加する」を押してください。\n${inv}`)}">LINEで招待</a><button class="btn ghost sm" id="copyInvite">リンクをコピー</button></div></div>
       <div class="sharebox"><b>👀 親戚に見せる（見るだけ）</b><p>ログインなしで、ミュージアムに並んだ作品を見られます。作品の追加や変更はできません。</p>
-        <div class="row"><a class="btn line sm" target="_blank" rel="noopener" href="${lineHref(`${sh.roomName||'家族'}の「思い出ミュージアム」です。ログインなしで見られます。\n${vw}`)}">LINEで送る</a><button class="btn ghost sm" id="copyView">リンクをコピー</button></div></div>
+        <div class="row"><a class="btn line sm" target="_blank" rel="noopener" href="${lineHref(`${sh.roomName||'家族'}の「おもいでミュージアム」です。ログインなしで見られます。\n${vw}`)}">LINEで送る</a><button class="btn ghost sm" id="copyView">リンクをコピー</button></div></div>
       <div class="row"><button class="btn ghost sm" id="familyRefresh">最新にする</button><button class="btn danger sm" id="familyStop">共有をやめる</button></div>`;
     $('copyInvite').onclick=()=>copyText(inv);
     $('copyView').onclick=()=>copyText(vw);
@@ -2314,7 +2314,7 @@ $('codeGo').onclick=async()=>{
     const [h, list]=await Promise.all([codeHash(c), loadCodes()]);
     if(list===undefined){ e.style.display='block'; e.textContent='確認できませんでした。電波のよいところで、もう一度お試しください。'; return; }
     if(list===null || list.has(h)){
-      await adoptAccess(h,'code'); show('codeSheet',false); gateOpen=false; toast('ようこそ、思い出ミュージアムへ！',3000);
+      await adoptAccess(h,'code'); show('codeSheet',false); gateOpen=false; toast('ようこそ、おもいでミュージアムへ！',3000);
       if(!remote.name && lsGet('omoide.nameAsked')!=='1') openName();
       return;
     }

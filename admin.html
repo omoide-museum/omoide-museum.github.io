@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>招待コードの発行（おもいで美術館）</title>
+<style>
+  :root{--ink:#3a2e25;--muted:#8a7a6b;--accent:#c8693f;--line:#e6dccd;--paper:#fbf7ef}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic",system-ui,sans-serif;line-height:1.7}
+  main{max-width:640px;margin:0 auto;padding:22px 16px 60px}
+  h1{font-size:21px;margin:0 0 4px}
+  h2{font-size:16px;margin:26px 0 8px}
+  .lead{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  .card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+  button{font:inherit;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;font-weight:700}
+  .primary{background:var(--accent);color:#fff}
+  .ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .small{font-size:12.5px;color:var(--muted)}
+  .code{font-size:34px;font-weight:800;letter-spacing:.14em;text-align:center;margin:6px 0;color:var(--accent)}
+  textarea{width:100%;min-height:150px;font:12px/1.5 ui-monospace,Menlo,monospace;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:#fffdf9}
+  input{font:inherit;font-size:18px;letter-spacing:.12em;text-transform:uppercase;width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;text-align:center}
+  ol{padding-left:20px;margin:6px 0} li{margin:4px 0;font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td{padding:7px 4px;border-bottom:1px solid var(--line)}
+  td.r{text-align:right}
+  .off{color:#b33}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .ok{color:#2e7d32;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <h1>🔑 招待コードの発行</h1>
+  <p class="lead">おもいで美術館をお客さまに使ってもらうための招待コードを作るページです（スタッフ用）。このページ自体には何も保存されません。コードは <b>codes.json</b> に入れたときに有効になります。</p>
+
+  <div class="card">
+    <div id="status" class="small">codes.json を読み込んでいます…</div>
+  </div>
+
+  <h2>① 新しいコードを作る</h2>
+  <div class="card">
+    <button class="primary" id="make">新しいコードを作る</button>
+    <div id="made" style="display:none">
+      <div class="small" style="margin-top:12px">番号 <b id="madeNo"></b> のコード</div>
+      <div class="code" id="madeCode"></div>
+      <div class="small">⚠️ このコードは、ここでしか表示されません。<b>番号とお客さまの名前</b>を、手元のメモ（スプレッドシートなど）に控えてください。</div>
+      <div class="row"><button class="ghost" id="copyMsg">お客さま向けの案内文をコピー</button></div>
+      <textarea id="msg" style="min-height:120px;margin-top:8px"></textarea>
+    </div>
+  </div>
+
+  <h2>② 無効にする（使えなくする）</h2>
+  <div class="card">
+    <div class="small">番号の横の「無効にする」を押すと、そのコードを使っている人（とそのご家族）は、次に開いたときから使えなくなります。</div>
+    <table id="list"></table>
+  </div>
+
+  <h2>③ codes.json を差し替える</h2>
+  <div class="card">
+    <div class="small">①や②をしたら、下の中身をまるごとコピーして、GitHub の <b>codes.json</b> を置き換えて保存してください（数分で反映されます）。</div>
+    <div class="row"><button class="primary" id="copyJson">中身をコピー</button></div>
+    <textarea id="json" readonly></textarea>
+    <ol class="small">
+      <li>GitHub の omoide-museum を開き、<b>codes.json</b> を開く（無いときは「Add file → Create new file」で名前を codes.json にする）</li>
+      <li>鉛筆マーク（編集）を押し、中身を全部消してから貼り付ける</li>
+      <li>「Commit changes」で保存</li>
+    </ol>
+    <div class="small">※ codes.json が無いあいだは、だれでもコードなしで使える状態です。</div>
+  </div>
+
+  <h2>④ コードの番号を調べる</h2>
+  <div class="card">
+    <input id="chk" maxlength="9" placeholder="XXXX-XXXX">
+    <div class="row"><button class="ghost" id="chkGo">調べる</button></div>
+    <div id="chkOut" class="small"></div>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const enc=t=>new TextEncoder().encode(t);
+const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function codeHash(code){
+  const key=await crypto.subtle.importKey('raw', enc(norm(code)), 'PBKDF2', false, ['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({ name:'PBKDF2', salt:enc('omoide-museum-code-v1'), iterations:150000, hash:'SHA-256' }, key, 256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+let data={ note:'おもいで美術館の招待コード（暗号化したものだけを置いています）', codes:[] };
+function drawJson(){ $('json').value=JSON.stringify(data,null,2)+'\n'; }
+function drawList(){
+  const t=$('list'); t.innerHTML='';
+  if(!data.codes.length){ t.innerHTML='<tr><td class="small">まだコードはありません</td></tr>'; return; }
+  data.codes.slice().sort((a,b)=>a.no-b.no).forEach(c=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>番号 <b>${c.no}</b></td><td class="small">${c.at||''}</td><td class="r"><button class="ghost" style="padding:6px 10px">無効にする</button></td>`;
+    tr.querySelector('button').onclick=()=>{ if(!confirm(`番号 ${c.no} のコードを無効にしますか？\n（codes.json を差し替えたときに反映されます）`)) return; data.codes=data.codes.filter(x=>x!==c); drawList(); drawJson(); $('status').innerHTML=`番号 ${c.no} を外しました。<b class="off">下の③で codes.json を差し替えてください。</b>`; };
+    t.appendChild(tr);
+  });
+}
+(async()=>{
+  try{
+    const r=await fetch('codes.json?t='+Date.now(),{cache:'no-store'});
+    if(r.status===404){ $('status').innerHTML='codes.json はまだありません。<b>いまは、だれでもコードなしで使える状態です。</b>最初のコードを作って codes.json を作成すると、コードが必要になります。'; }
+    else { data=await r.json(); data.codes=data.codes||[]; $('status').innerHTML=`<span class="ok">codes.json を読み込みました。</span> 有効なコード：${data.codes.length}件`; }
+  }catch(e){ $('status').textContent='codes.json を読み込めませんでした（電波を確認してください）。'; }
+  drawList(); drawJson();
+})();
+$('make').onclick=async()=>{
+  const r=new Uint32Array(8); crypto.getRandomValues(r);
+  const raw=[...r].map(x=>ALPHA[x%ALPHA.length]).join(''), code=raw.slice(0,4)+'-'+raw.slice(4);
+  $('make').disabled=true; $('make').textContent='作っています…';
+  const h=await codeHash(code);
+  const no=data.codes.reduce((m,c)=>Math.max(m,c.no||0),0)+1;
+  const d=new Date(), at=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  data.codes.push({ no, at, h });
+  $('madeNo').textContent=no; $('madeCode').textContent=code; $('made').style.display='';
+  const url=location.href.replace(/admin\.html.*$/,'');
+  $('msg').value=`おもいで美術館のご案内です📷\n思い出の品や作品を写真に残して、スマホの中の美術館に飾れます。\n\n① こちらを開いてください\n${url}?openExternalBrowser=1\n② Googleでログイン\n③ 招待コードを入力\n　招待コード：${code}\n\nご家族は、アプリの中の「家族を招待する」から招待すると、コードなしで使えます。\n※ 招待コードは、ご家族以外には教えないでください。`;
+  drawList(); drawJson();
+  $('status').innerHTML=`番号 ${no} のコードを作りました。<b class="off">下の③で codes.json を差し替えると使えるようになります。</b>`;
+  $('make').disabled=false; $('make').textContent='もう1つ作る';
+};
+async function copy(t){ try{ await navigator.clipboard.writeText(t); alert('コピーしました'); }catch(e){ alert('コピーできませんでした。長押しで選んでコピーしてください。'); } }
+$('copyMsg').onclick=()=>copy($('msg').value);
+$('copyJson').onclick=()=>copy($('json').value);
+$('chk').addEventListener('input',e=>{ const v=norm(e.target.value).slice(0,8); e.target.value=v.length>4?v.slice(0,4)+'-'+v.slice(4):v; });
+$('chkGo').onclick=async()=>{
+  const c=norm($('chk').value); if(c.length<8){ $('chkOut').textContent='8けたで入力してください'; return; }
+  $('chkOut').textContent='調べています…';
+  const h=await codeHash(c), f=data.codes.find(x=>x.h===h);
+  $('chkOut').innerHTML = f ? `<span class="ok">有効なコードです：番号 ${f.no}（${f.at||''}発行）</span>` : '<span class="off">このコードは codes.json にありません（無効、または打ち間違い）</span>';
+};
+</script>
+</body>
+</html>

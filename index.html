@@ -287,6 +287,17 @@
   .gDots{display:flex;justify-content:center;gap:7px;margin:12px 0 4px}
   .gDots i{width:8px;height:8px;border-radius:50%;background:#e0d4c3}
   .gDots i.on{background:var(--accent);width:20px;border-radius:4px}
+  #styleSheet{background:transparent;pointer-events:none}
+  #styleSheet .sheet{pointer-events:auto;max-height:58vh;overflow:auto;box-shadow:0 -8px 30px #3a2e2540}
+  .sw{display:flex;flex-wrap:wrap;gap:9px;margin:4px 0 12px}
+  .sw button.c{width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #d8cdbd;cursor:pointer}
+  .sw button.c.on{box-shadow:0 0 0 3px var(--accent)}
+  .sw label.pick{width:36px;height:36px;border-radius:50%;border:1.5px dashed #c9bba7;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;position:relative;overflow:hidden}
+  .sw label.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .seg{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}
+  .seg button{border:1.5px solid #e0d4c3;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;border-radius:999px;padding:7px 12px;cursor:pointer}
+  .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .stl{font-size:13px;color:var(--muted);margin-top:4px}
   input[type=file]{display:none}
 </style>
 <script type="importmap">
@@ -420,6 +431,7 @@
     <h2>メニュー</h2>
     <div class="meta" id="menuAccount"></div>
     <button class="choice" id="menuFamily"><span class="ic">👪</span><div><b>家族のミュージアム・親戚に見せる</b><span id="menuFamilySub">家族みんなで作品を飾れるミュージアムをつくります。</span></div></button>
+    <button class="choice" id="menuStyle"><span class="ic">🎨</span><div><b>部屋のもようがえ</b><span>わたしの部屋の壁の色や素材、床、明かりを変えられます。</span></div></button>
     <button class="choice" id="menuRename"><span class="ic">🏷️</span><div><b>部屋の名前を変える</b><span id="menuNameNow"></span></div></button>
     <a class="choice" id="menuDrive" target="_blank" rel="noopener"><span class="ic">📁</span><div><b>Googleドライブで見る</b><span>保存された写真のファイルを直接見られます。</span></div></a>
     <button class="choice" id="menuGuide"><span class="ic">🦉</span><div><b>使い方ガイド</b><span>館長のホウさんが、使い方をご案内します。</span></div></button>
@@ -474,6 +486,19 @@
     <h2 id="cfTitle"></h2>
     <p class="lead" id="cfText"></p>
     <div class="row"><button class="btn ghost" id="cfNo">やめる</button><button class="btn primary" id="cfYes">はい</button></div>
+  </div>
+</div>
+
+<!-- 部屋のもようがえ -->
+<div class="overlay" id="styleSheet">
+  <div class="sheet">
+    <h2>部屋のもようがえ</h2>
+    <div class="stl">壁の色</div><div class="sw" id="stWall"></div>
+    <div class="stl">壁の素材</div><div class="seg" id="stWallType"></div>
+    <div class="stl">床</div><div class="seg" id="stFloor"></div>
+    <div class="stl">明かり</div><div class="seg" id="stLight"></div>
+    <div class="row"><button class="btn ghost" id="stReset">最初の部屋に戻す</button><button class="btn primary" id="stOk">決定</button></div>
+    <button class="link" id="stCancel">やめる</button>
   </div>
 </div>
 
@@ -1037,6 +1062,32 @@ function woodTexture(tones, line){
   const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
 }
 const woodTex=woodTexture(['#e2c9a6','#dcc29d','#e8d1b0','#d8bd96','#e0c6a2'],'#c9ad87');
+// ---- わたしの部屋（倉庫風）用の素材 ----
+function canvasTex(size, draw){ const c=document.createElement('canvas'); c.width=c.height=size; draw(c.getContext('2d'),size); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; }
+const noise=(x,n,amp,base)=>{ const r=rng(7); for(let i=0;i<n;i++){ const v=base+(r()-.5)*amp; x.fillStyle=`rgb(${v},${v},${v})`; x.fillRect(r()*512,r()*512,1+r()*3,1+r()*3); } };
+const TEX={
+  plain: ()=>canvasTex(512,(x)=>{ x.fillStyle='#f4f4f4'; x.fillRect(0,0,512,512); noise(x,2500,14,240); }),
+  concrete: ()=>canvasTex(512,(x)=>{ x.fillStyle='#e6e6e6'; x.fillRect(0,0,512,512); noise(x,9000,22,228);
+    x.globalAlpha=.25; for(let i=0;i<5;i++){ const g=x.createRadialGradient(80+i*100,120+(i%3)*140,10,80+i*100,120+(i%3)*140,120); g.addColorStop(0,'#c9c9c9'); g.addColorStop(1,'rgba(201,201,201,0)'); x.fillStyle=g; x.fillRect(0,0,512,512); }
+    x.globalAlpha=1; x.fillStyle='#bdbdbd'; [[128,128],[384,128],[128,384],[384,384]].forEach(([a,b])=>{ x.beginPath(); x.arc(a,b,5,0,7); x.fill(); }); x.fillRect(0,255,512,2); x.fillRect(255,0,2,512); }),
+  brick: ()=>canvasTex(512,(x)=>{ x.fillStyle='#d9d9d9'; x.fillRect(0,0,512,512); const r=rng(11), bh=32, bw=96;
+    for(let row=0;row<16;row++){ const off=row%2?bw/2:0; for(let col=-1;col<7;col++){ const v=200+Math.floor((r()-.5)*50); x.fillStyle=`rgb(${v},${v},${v})`; x.fillRect(col*bw+off+3,row*bh+3,bw-6,bh-6); } }
+    noise(x,6000,40,205); }),
+  wood: ()=>canvasTex(512,(x)=>{ const r=rng(5); for(let i=0;i<8;i++){ const v=215+Math.floor((r()-.5)*30); x.fillStyle=`rgb(${v},${v},${v})`; x.fillRect(i*64,0,64,512);
+    x.globalAlpha=.12; for(let k=0;k<10;k++){ x.fillStyle='#555'; x.fillRect(i*64+4+k*6+r()*3,0,1.2,512); } x.globalAlpha=1; x.fillStyle='#9a9a9a'; x.fillRect(i*64,0,2,512); } }),
+  darkwood: ()=>woodTexture(['#7a5536','#6e4b2f','#83603f','#6a482d','#765234'],'#4e3421'),
+  lightwood: ()=>woodTex,
+  floorConcrete: ()=>canvasTex(512,(x)=>{ x.fillStyle='#a9a7a3'; x.fillRect(0,0,512,512); noise(x,20000,40,165); x.fillStyle='#8f8d89'; x.fillRect(0,255,512,2); x.fillRect(255,0,2,512); }),
+  tile: ()=>canvasTex(512,(x)=>{ const r=rng(3); for(let i=0;i<4;i++) for(let j=0;j<4;j++){ const v=(i+j)%2 ? '#2f3236' : '#eae6de'; x.fillStyle=v; x.fillRect(i*128,j*128,128,128); } x.fillStyle='#bdb7ad'; for(let i=0;i<=4;i++){ x.fillRect(i*128-1,0,2,512); x.fillRect(0,i*128-1,512,2); } }),
+  shutter: ()=>canvasTex(512,(x)=>{ for(let i=0;i<32;i++){ const g=x.createLinearGradient(0,i*16,0,i*16+16); g.addColorStop(0,'#d8d8d8'); g.addColorStop(.5,'#f2f2f2'); g.addColorStop(1,'#a9a9a9'); x.fillStyle=g; x.fillRect(0,i*16,512,16); } }),
+};
+const texCache={}; const getTex=k=>texCache[k]||(texCache[k]=TEX[k]());
+const ROOM_STYLE_DEFAULT={ wall:'#e4e0d9', wallType:'concrete', floor:'darkwood', light:'warm' };
+const WALL_TYPES=[['plain','しっくい'],['concrete','コンクリート'],['brick','レンガ'],['wood','板張り']];
+const FLOOR_TYPES=[['lightwood','明るい木'],['darkwood','こげ茶の木'],['floorConcrete','コンクリート'],['tile','タイル']];
+const WALL_COLORS=['#f6f2ea','#e4e0d9','#cfcac2','#c5d1d6','#cfdcc6','#f1d9c3','#e6c6c4','#c9a27e','#5d6772','#3c3935'];
+let roomStyle={...ROOM_STYLE_DEFAULT};
+let indoorOnly=false, indoorLights=[];
 const wallMat=new THREE.MeshStandardMaterial({color:0xfbf8f3,roughness:1,emissive:0x4a453d,emissiveIntensity:.5});
 const beamMat=new THREE.MeshStandardMaterial({color:0xc9a57c,roughness:.7});
 const frameMat=new THREE.MeshStandardMaterial({color:0xf6f3ee,roughness:.6});
@@ -1143,6 +1194,11 @@ function applyTimeOfDay(){
   lampMat.color.copy(C(0xffc672).lerp(C(0xefe9df),d));
   shadeMat.emissive=C(0x7a4a18); shadeMat.emissiveIntensity=n*.6;
   renderer.toneMappingExposure=1-.08*n;
+  if(indoorOnly){   // わたしの部屋は外の光が入らないので、明かりで照らす
+    const warm=(roomStyle||{}).light!=='white';
+    hemi.color.set(warm?0xffe2bd:0xf2f5ff); hemi.groundColor.set(warm?0x6b5544:0x5c6068); hemi.intensity=1.25;
+    sun.intensity=.15; renderer.toneMappingExposure=1;
+  }
 }
 setInterval(applyTimeOfDay, 5*60*1000);
 
@@ -1182,8 +1238,11 @@ function plant(x,z){
 }
 
 let museumName='';
+const personalRoom=()=>!viewOnly && auth.signedIn && !familyMode();
 function buildRoom(){
-  disposeGroup(roomGroup);
+  disposeGroup(roomGroup); indoorLights=[];
+  if(personalRoom()){ buildStorageRoom(); return; }
+  indoorOnly=false; outdoorGroup.visible=true;
   const box=(w,h,d,mat,x,y,z)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); roomGroup.add(m); return m; };
   // 床
   const ft=woodTex.clone(); ft.needsUpdate=true; ft.repeat.set(W/2.2,L/2.2);
@@ -1225,6 +1284,61 @@ function buildRoom(){
   box(2.72,.72,.05,beamMat,0,1.75,sz);
   [-1.15,1.15].forEach(x=>box(.06,1.4,.06,beamMat,x,.7,sz));
   buildOutdoor();
+  applyTimeOfDay();
+}
+
+/* わたしの部屋：天窓のない、倉庫みたいな部屋（壁・床・明かりはもようがえできる） */
+function buildStorageRoom(){
+  const st={...ROOM_STYLE_DEFAULT, ...(roomStyle||{})};
+  indoorOnly=true; outdoorGroup.visible=false;
+  const own=m=>{ m.userData.ownMat=true; return m; };
+  const box=(w,h,d,mat,x,y,z,ownIt)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); if(ownIt) own(m); roomGroup.add(m); return m; };
+  const texRep=(key,rx,ry)=>{ const t=getTex(key).clone(); t.needsUpdate=true; t.repeat.set(rx,ry); return t; };
+  // 床
+  const fk=st.floor, fScale = fk==='tile' ? 2.4 : fk==='floorConcrete' ? 3 : 2.2;
+  const fmat=new THREE.MeshStandardMaterial({map:texRep(fk==='lightwood'?'lightwood':fk, W/fScale, L/fScale), roughness:fk==='tile'?.35:.7}); fmat.userData.ownMap=true;
+  floorMesh=new THREE.Mesh(new THREE.PlaneGeometry(W,L), fmat); floorMesh.rotation.x=-Math.PI/2; own(floorMesh); roomGroup.add(floorMesh);
+  // 壁（四方とも。手前はシャッター付き）
+  const wc=new THREE.Color(st.wall), ws = st.wallType==='brick' ? 2.2 : st.wallType==='wood' ? 2.6 : 3.2;
+  const wallM=(w,h)=>{ const t=texRep(st.wallType,w/ws,h/ws); const m=new THREE.MeshStandardMaterial({map:t,color:wc,roughness:.95,emissive:wc.clone().multiplyScalar(.42),emissiveMap:t}); m.userData.ownMap=true; m.userData.persWall=true; return m; };
+  [-1,1].forEach(s=>{ const w=own(new THREE.Mesh(new THREE.PlaneGeometry(L,H), wallM(L,H))); w.position.set(s*W/2,H/2,0); w.rotation.y=-s*Math.PI/2; roomGroup.add(w); });
+  const back=own(new THREE.Mesh(new THREE.PlaneGeometry(W,H), wallM(W,H))); back.position.set(0,H/2,-L/2); roomGroup.add(back);
+  const front=own(new THREE.Mesh(new THREE.PlaneGeometry(W,H), wallM(W,H))); front.position.set(0,H/2,L/2); front.rotation.y=Math.PI; roomGroup.add(front);
+  const sh=new THREE.MeshStandardMaterial({map:texRep('shutter',1,1.2),color:0xb9bec4,roughness:.45,metalness:.35}); sh.userData.ownMap=true;
+  const shutter=own(new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.0), sh)); shutter.position.set(.6,1.5,L/2-.02); shutter.rotation.y=Math.PI; roomGroup.add(shutter);
+  const steel=own(new THREE.MeshStandardMaterial({color:0x4a4f55,roughness:.5,metalness:.6}));
+  box(3.6,.18,.12,steel,.6,3.05,L/2-.06); [-1.1,2.3].forEach(x=>box(.1,3.05,.1,steel,x,1.52,L/2-.06));
+  // 巾木
+  [-1,1].forEach(s=>box(.03,.1,L,steel,s*(W/2-.015),.05,0)); box(W,.1,.03,steel,0,.05,-L/2+.015);
+  // 天井（板）と鉄骨の梁・ダクト
+  const ceil=new THREE.MeshStandardMaterial({map:texRep('wood',W/2.6,L/2.6),color:0x6b6158,roughness:1}); ceil.userData.ownMap=true;
+  const c=own(new THREE.Mesh(new THREE.PlaneGeometry(W,L), ceil)); c.rotation.x=Math.PI/2; c.position.y=H; roomGroup.add(c);
+  for(let z=-L/2+1; z<L/2; z+=2) { box(W,.22,.08,steel,0,H-.11,z); box(W,.03,.2,steel,0,H-.2,z); box(W,.03,.2,steel,0,H-.02,z); }
+  const duct=own(new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,L,20), new THREE.MeshStandardMaterial({color:0xc9ccd0,roughness:.35,metalness:.7})));
+  duct.rotation.x=Math.PI/2; duct.position.set(-W/2+.6,H-.45,0); roomGroup.add(duct);
+  // 工場の明かり（金属のかさ）
+  const warm=st.light!=='white', lampCol=warm?0xffc98a:0xf4f6ff;
+  const domeM=own(new THREE.MeshStandardMaterial({color:0x2f3338,roughness:.4,metalness:.6,side:THREE.DoubleSide}));
+  const bulbM=own(new THREE.MeshBasicMaterial({color:warm?0xffd9a0:0xf8faff,toneMapped:false}));
+  for(let z=-L/2+2.2; z<L/2-1.5; z+=3.2) [-1.4,1.4].forEach(x=>{
+    box(.01,.9,.01,steel,x,H-.45,z);
+    const d=new THREE.Mesh(new THREE.ConeGeometry(.28,.22,20,1,true), domeM); d.position.set(x,H-1.0,z); roomGroup.add(d);
+    const b=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8), bulbM); b.position.set(x,H-1.1,z); roomGroup.add(b);
+  });
+  const nL=Math.min(4, Math.max(2, Math.round(L/6)));
+  for(let i=0;i<nL;i++){ const pl=new THREE.PointLight(lampCol, warm?9:8, 9, 1.6); pl.position.set(0, H-1.3, -L/2+ (i+.5)*L/nL); roomGroup.add(pl); indoorLights.push(pl); }
+  // 段ボール箱と木箱（倉庫らしく）
+  const card=own(new THREE.MeshStandardMaterial({color:0xc89b66,roughness:.9}));
+  const crate=own(new THREE.MeshStandardMaterial({map:getTex('lightwood'),color:0xc8a27a,roughness:.85}));
+  [[-1,1],[1,-1]].forEach(([sx,sz],k)=>{
+    const x=sx*(W/2-.55), z=sz*(L/2-1.2);
+    box(.7,.5,.55,card,x,.25,z); box(.55,.42,.5,card,x+sx*-.02,.71,z+.05); box(.5,.45,.5,k?crate:card,x,.225,z-sz*.75);
+  });
+  roomGroup.add(plant(W/2-.5, L/2-1.1)); roomGroup.add(plant(-(W/2-.5), -(L/2-1.1)));
+  // 奥の壁の看板
+  const title = museumName ? `${museumName}の おもいで部屋` : 'わたしの おもいで部屋';
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.6), new THREE.MeshBasicMaterial({map:textTexture([{text:title,size:museumName?70:84,y:118,bold:true}],1260,290,{bg:'#2f2b27',noBorder:true,color:'#f1e3cc'}),toneMapped:false}));
+  sign.position.set(0,2.4,-L/2+.03); sign.userData.ownMat=true; sign.material.userData.ownMap=true; roomGroup.add(sign);
   applyTimeOfDay();
 }
 
@@ -1396,7 +1510,7 @@ function owlLines(){
   if(visitors.length){ const nm=visitors.map(g=>`${g.userData.sp.kind}の${g.userData.sp.name}さん`).join('と'); lines.push(`今日は森から${nm}が絵を見に来ていますよ。話しかけてみてください。`,`森のなかまも、ときどき作品を見に来るんです。`); }
   else lines.push('森のなかまたちも、ときどき絵を見に来るんですよ。今日はまだ来ていませんね。');
   lines.push('手放した物も、ここではずっと飾っておけますよ。','思い出は、写真にすれば場所を取りません。','片付け、おつかれさまです。ひと休みしていってください。',
-    h>=19||h<4 ? '夜は明かりを電球色にしています。落ち着くでしょう？' : '天井から差しこむ光がきれいでしょう？');
+    (!viewOnly && auth.signedIn && !familyMode()) ? 'ここはあなたの倉庫みたいなお部屋。メニューの「部屋のもようがえ」で、壁や床を好きに変えられますよ。' : h>=19||h<4 ? '夜は明かりを電球色にしています。落ち着くでしょう？' : '天井から差しこむ光がきれいでしょう？');
   return lines;
 }
 function owlTalk(first){
@@ -1843,6 +1957,7 @@ function allItems(){
 }
 const familyMode = () => viewOnly || (mode==='family' && !!myShare());
 async function render(force=false){
+  if(!styleBefore) loadRoomStyle();
   museumName = viewOnly ? viewName : (familyMode() ? (roomName||myShare().roomName||'') : (remote.name || ''));
   setHeader();
   const list=allItems();
@@ -1885,6 +2000,7 @@ async function doSync(retried=false){
   try{
     await drive.ensure();
     remote = await drive.readIndex(); saveLocalIndex();
+    if(!styleBefore){ const was=JSON.stringify(roomStyle); loadRoomStyle(); if(JSON.stringify(roomStyle)!==was && personalRoom()) buildRoom(); }
     pendingItems = await outboxAll();
     if(pendingItems.length){
       pill.classList.add('show'); pill.querySelector('.spin').style.display=''; pill.onclick=null;
@@ -1953,6 +2069,7 @@ $('openMenu').onclick=()=>{
   $('menuFamilySub').textContent = myShare() ? `「${myShare().roomName||'家族'}」のミュージアム：家族を招待する・親戚に見せる` : '家族みんなで作品を飾れるミュージアムをつくります。';
   $('menuAccount').textContent = auth.email ? `${auth.email} のGoogleドライブに保存しています` : 'Googleドライブに保存しています';
   $('menuNameNow').textContent = remote.name ? `いまの名前：${remote.name}` : 'まだ名前がありません';
+  $('menuStyle').style.display = familyMode() ? 'none' : '';
   const md=$('menuDrive'); if(drive.folderId){ md.style.display=''; md.href=`https://drive.google.com/drive/folders/${drive.folderId}`; } else md.style.display='none';
   show('menuSheet');
 };
@@ -2526,8 +2643,8 @@ $('codeLogout').onclick=async()=>{
 
 /* ---------------- スマホの「戻る」ボタン ---------------- */
 // 開いている画面の数だけ履歴を積んでおき、戻るで1つずつ閉じる。館内で戻ると「出ますか？」を聞く。
-const NAV_ORDER=['confirmSheet','exitSheet','editSheet','cam','guideSheet','codeSheet','termsSheet','joinSheet','nameSheet','inappSheet','homeSheet','bookfull','viewSheet','flowSheet','listSheet','addSheet','familySheet','menuPhoto','menuBook','menu3d','menuSheet','viewInfoSheet'];
-const NAV_CLOSE={ confirmSheet:'cfNo', guideSheet:'guideClose_', exitSheet:'exitNo', editSheet:'edCancel', menuPhoto:'menuPhotoCancel', cam:'camClose', joinSheet:()=>($('joinDone').style.display!=='none'?'joinClose':'joinCancel'), nameSheet:'nameSkip', inappSheet:'inappClose',
+const NAV_ORDER=['confirmSheet','exitSheet','editSheet','cam','guideSheet','codeSheet','termsSheet','joinSheet','nameSheet','inappSheet','homeSheet','bookfull','viewSheet','flowSheet','listSheet','addSheet','familySheet','styleSheet','menuPhoto','menuBook','menu3d','menuSheet','viewInfoSheet'];
+const NAV_CLOSE={ styleSheet:'stCancel', confirmSheet:'cfNo', guideSheet:'guideClose_', exitSheet:'exitNo', editSheet:'edCancel', menuPhoto:'menuPhotoCancel', cam:'camClose', joinSheet:()=>($('joinDone').style.display!=='none'?'joinClose':'joinCancel'), nameSheet:'nameSkip', inappSheet:'inappClose',
   homeSheet:'homeClose', viewSheet:'vClose', flowSheet:'flowClose', listSheet:'listClose', addSheet:'addCancel', familySheet:'familyClose',
   menuBook:'menuBookCancel', menu3d:'menu3dCancel', menuSheet:'menuClose', viewInfoSheet:'viewInfoOk',
   termsSheet:()=>($('termsBack').style.display==='none'?null:'termsBack'), codeSheet:()=>null };
@@ -2592,6 +2709,29 @@ function maybeGuide(tries=0){
   if(document.querySelector('.overlay.show') || $('cam').classList.contains('show') || $('editSheet').classList.contains('show')){ if(tries<240) setTimeout(()=>maybeGuide(tries+1),1000); return; }
   openGuide();
 }
+
+/* ---------------- 部屋のもようがえ（わたしの部屋だけ） ---------------- */
+let styleBefore=null;
+function loadRoomStyle(){ try{ const v=(remote&&remote.roomStyle) || JSON.parse(lsGet('omoide.roomStyle')||'null'); roomStyle={...ROOM_STYLE_DEFAULT, ...(v||{})}; }catch(e){ roomStyle={...ROOM_STYLE_DEFAULT}; } }
+function drawStyleSheet(){
+  const st=roomStyle;
+  const sw=$('stWall'); sw.innerHTML='';
+  WALL_COLORS.forEach(c=>{ const b=document.createElement('button'); b.className='c'+(st.wall.toLowerCase()===c?' on':''); b.style.background=c; b.setAttribute('aria-label',c); b.onclick=()=>setStyle({wall:c}); sw.appendChild(b); });
+  const pk=document.createElement('label'); pk.className='pick'; pk.title='好きな色'; pk.innerHTML='🎨<input type="color">'; const inp=pk.querySelector('input'); inp.value=st.wall; inp.oninput=e=>setStyle({wall:e.target.value}); sw.appendChild(pk);
+  const seg=(id,list,key)=>{ const el=$(id); el.innerHTML=''; list.forEach(([v,label])=>{ const b=document.createElement('button'); b.textContent=label; b.className=st[key]===v?'on':''; b.onclick=()=>setStyle({[key]:v}); el.appendChild(b); }); };
+  seg('stWallType',WALL_TYPES,'wallType'); seg('stFloor',FLOOR_TYPES,'floor'); seg('stLight',[['warm','電球色（あたたかい）'],['white','白っぽい（すっきり）']],'light');
+}
+let styleT=0;
+function setStyle(patch){ roomStyle={...roomStyle, ...patch}; drawStyleSheet(); clearTimeout(styleT); styleT=setTimeout(()=>{ if(!familyMode()) buildRoom(); },60); }
+$('menuStyle').onclick=()=>{ show('menuSheet',false); styleBefore={...roomStyle}; drawStyleSheet(); show('styleSheet'); };
+$('stCancel').onclick=()=>{ show('styleSheet',false); if(styleBefore){ roomStyle=styleBefore; styleBefore=null; buildRoom(); } };
+$('stReset').onclick=()=>setStyle({...ROOM_STYLE_DEFAULT});
+$('stOk').onclick=async()=>{
+  show('styleSheet',false); styleBefore=null; lsSet('omoide.roomStyle', JSON.stringify(roomStyle));
+  if(!auth.valid){ toast('この端末に保存しました（つながったらドライブにも保存します）',3200); return; }
+  try{ remote=await drive.mutate(d=>{ d.roomStyle={...roomStyle}; }); saveLocalIndex(); toast('もようがえしました'); }
+  catch(e){ if(e instanceof AuthError) needAuth(); toast('この端末には保存しました',3000); }
+};
 
 /* ---------------- 新しいコメントのお知らせ ---------------- */
 const CREAD='omoide.cread';

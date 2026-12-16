@@ -451,7 +451,7 @@
     <h2>メニュー</h2>
     <div class="meta" id="menuAccount"></div>
     <button class="choice" id="menuFamily"><span class="ic">👪</span><div><b>家族のミュージアム・親戚に見せる</b><span id="menuFamilySub">家族みんなで作品を飾れるミュージアムをつくります。</span></div></button>
-    <button class="choice" id="menuStyle"><span class="ic">🎨</span><div><b>部屋のもようがえ</b><span>わたしの部屋の壁の色や素材、床、明かりを変えられます。</span></div></button>
+    <button class="choice" id="menuStyle"><span class="ic">🎨</span><div><b>部屋のもようがえ</b><span>わたしの部屋の壁の色や床、明かり、お部屋番を変えられます。</span></div></button>
     <button class="choice" id="menuRename"><span class="ic">🏷️</span><div><b>部屋の名前を変える</b><span id="menuNameNow"></span></div></button>
     <a class="choice" id="menuDrive" target="_blank" rel="noopener"><span class="ic">📁</span><div><b>Googleドライブで見る</b><span>保存された写真のファイルを直接見られます。</span></div></a>
     <button class="choice" id="menuGuide"><span class="ic">🦉</span><div><b>使い方ガイド</b><span>館長のホウさんが、使い方をご案内します。</span></div></button>
@@ -517,6 +517,7 @@
     <div class="stl">壁の素材</div><div class="seg" id="stWallType"></div>
     <div class="stl">床</div><div class="seg" id="stFloor"></div>
     <div class="stl">明かり</div><div class="seg" id="stLight"></div>
+    <div class="stl">お部屋番</div><div class="seg" id="stKeeper"></div>
     <div class="row"><button class="btn ghost" id="stReset">最初の部屋に戻す</button><button class="btn primary" id="stOk">決定</button></div>
     <button class="link" id="stCancel">やめる</button>
   </div>
@@ -1495,14 +1496,31 @@ function makeOwl(){
     const tuft=new THREE.Mesh(new THREE.ConeGeometry(.05,.13,8),M(0x86593a)); tuft.position.set(s*.14,.2,0); tuft.rotation.z=-s*.5; head.add(tuft); });
   const beak=new THREE.Mesh(new THREE.ConeGeometry(.03,.07,8),feetM); beak.rotation.x=Math.PI; beak.position.set(0,-.05,.21); head.add(beak);
   g.traverse(o=>{ if(o.isMesh) o.userData.npc=true; });
-  g.userData={ bird, head, eyes };
+  g.userData={ bird, head, eyes, baseY:1.32 };
   return g;
 }
+function makeKeeper(sp){
+  const g=new THREE.Group(), wood=new THREE.MeshStandardMaterial({color:0xa57b52,roughness:.85}), woodD=new THREE.MeshStandardMaterial({color:0x7d5a3a,roughness:.85});
+  const box=new THREE.Mesh(new THREE.BoxGeometry(.56,.42,.46),wood); box.position.y=.21; g.add(box);
+  [.08,.34].forEach(y=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(.575,.05,.475),woodD); b.position.y=y; g.add(b); });
+  const f=makeFriend(sp); f.position.y=.42; f.rotation.y=sp.crab?.35:.55; f.scale.multiplyScalar(sp.crab?1.05:1); g.add(f);
+  g.traverse(o=>{ if(o.isMesh){ delete o.userData.visitor; o.userData.npc=true; } });
+  g.userData={ bird:f.userData.body, baseY:0, head:f.userData.head, eyes:f.userData.eyes, friend:f, sp, talkH:1.2 };
+  return g;
+}
+const keeperModels={}; let owlModel=null;
 function owlPoint(){ return { x:2.5, z:L/2-3.9 }; }
 function placeOwl(){
-  if(!owl) owl=makeOwl();
-  const p=owlPoint(), s=startPoint(); owl.position.set(p.x,0,p.z); owl.scale.setScalar(.8); owl.rotation.y=Math.atan2(s.x-p.x, s.z-p.z);
+  const k=hostIsKeeper() ? myKeeper() : null;
+  owl = k ? (keeperModels[k.key] || (keeperModels[k.key]=makeKeeper(k))) : (owlModel || (owlModel=makeOwl()));
+  const p=owlPoint(), s=startPoint(); owl.position.set(p.x,0,p.z); owl.scale.setScalar(k?1:.8); owl.rotation.y=Math.atan2(s.x-p.x, s.z-p.z);
   itemsGroup.add(owl); owl.traverse(o=>{ if(o.isMesh) pickables.push(o); });
+  if(!touring) $('navTour').textContent=`${hostEmoji()} ツアー`;
+}
+// お部屋番の交代（部屋は作り直さず、置き物だけ入れかえる）
+function swapHost(talk){
+  if(owl && owl.parent){ itemsGroup.remove(owl); pickables=pickables.filter(o=>!o.userData.npc); }
+  placeOwl(); if(talk) owlTalk(true);
 }
 const owlBubble=document.getElementById('owlBubble'); let owlTimer=null, owlLast='', owlGreeted=false;
 function owlLines(){
@@ -1533,12 +1551,42 @@ function owlLines(){
     (!viewOnly && auth.signedIn && !familyMode()) ? 'ここはあなたの倉庫みたいなお部屋。メニューの「部屋のもようがえ」で、壁や床を好きに変えられますよ。' : h>=19||h<4 ? '夜は明かりを電球色にしています。落ち着くでしょう？' : '天井から差しこむ光がきれいでしょう？');
   return lines;
 }
+function keeperLines(){
+  const sp=myKeeper(), h=Math.floor(timeState().h)%24;
+  const greet = h<4?'こんばんは。夜ふかしですね。': h<11?'おはようございます。': h<17?'こんにちは。':'こんばんは。';
+  const items=allItems().filter(i=>!i.sample), lines=[];
+  lines.push(`${greet}${sp.title}の${sp.name}です。${sp.hello}`);
+  if(items.length) lines.push(`このお部屋には、いま${items.length}点の思い出がしまってあります。`);
+  else lines.push('まだ何もしまっていませんね。下のボタンから、最初の1点をどうぞ。');
+  const unread=unreadItems().reduce((a,x)=>a+x.n,0);
+  if(unread) lines.push(`ご家族からコメントが${unread}件届いていますよ。下のお知らせから見られます。`);
+  const byNew=items.slice().sort((a,b)=>(b.created||0)-(a.created||0));
+  if(byNew[0]) lines.push(`いちばん新しく来たのは「${byNew[0].title||'無題'}」ですね。ちゃんとしまっておきました。`);
+  const dated=items.filter(i=>i.date).sort((a,b)=>a.date.localeCompare(b.date));
+  if(dated[0]) lines.push(`いちばん古い思い出は、${dated[0].date.slice(0,4)}年の「${dated[0].title||'無題'}」です。`);
+  const pick=items[Math.floor(Math.random()*items.length)];
+  if(pick) lines.push(`「${pick.title||'無題'}」、ときどきこっそり見に来ちゃうんです。`);
+  const book=items.find(i=>i.type==='book'); if(book) lines.push(`奥の棚の「${book.title||'無題'}」、ひらいてみてくださいね。`);
+  lines.push('メニューの「部屋のもようがえ」で、壁や床を好きに変えられますよ。',
+    'もようがえの画面で、お部屋番を交代することもできます。……でも、できればずっとここにいたいです。',
+    '家族のミュージアムに出品すると、ホウ館長が飾ってくれますよ。',
+    '手放した物も、ここではずっとしまっておけます。',
+    '片付け、おつかれさまです。ひと休みしていってください。');
+  const others=KEEPERS.filter(k=>k!==sp).map(k=>`${k.kind}の${k.name}`).join('と');
+  lines.push(`${others}は、ときどきミュージアムに作品を見に行っているみたいです。`);
+  if(h>=19||h<4) lines.push('夜のお部屋は、しずかで落ち着きますね。');
+  lines.push(...sp.room);
+  return lines;
+}
 function owlTalk(first){
   if(first && document.querySelector('.overlay.show')){ setTimeout(()=>owlTalk(true),1500); return; }
-  const lines=owlLines(); let t;
+  const kp=hostIsKeeper() && owl && owl.userData.sp;
+  const lines=kp ? keeperLines() : owlLines(); let t;
   if(first) t=lines[0];
   else { const pool=lines.slice(1).filter(x=>x!==owlLast); t=pool[Math.floor(Math.random()*pool.length)]||lines[0]; }
-  owlLast=t; say('🦉 館長 ホウ', t, owl, 1.62);
+  owlLast=t;
+  if(kp) say(`${kp.emoji} ${kp.title} ${kp.name}`, t, owl, owl.userData.talkH);
+  else say('🦉 館長 ホウ', t, owl, 1.62);
   if(owl){ owl.userData.hop=performance.now(); }
 }
 let talker=null;
@@ -1550,7 +1598,8 @@ const owlHead=new THREE.Vector3(), owlProj=new THREE.Vector3();
 function updateOwl(now){
   if(!owl || !owl.parent) { owlBubble.style.display='none'; return; }
   const u=owl.userData, t=now/1000;
-  u.bird.position.y=1.32+Math.sin(t*1.6)*.012 + (u.hop && now-u.hop<500 ? Math.sin((now-u.hop)/500*Math.PI)*.08 : 0);
+  u.bird.position.y=(u.baseY??1.32)+Math.sin(t*1.6)*.012 + (u.hop && now-u.hop<500 ? Math.sin((now-u.hop)/500*Math.PI)*.08 : 0);
+  if(u.friend){ const fu=u.friend.userData; fu.tail.rotation.y=Math.sin(t*2.2)*.3; fu.arms.forEach((a,i)=>{ a.rotation.x = u.hop && now-u.hop<500 ? -Math.sin((now-u.hop)/500*Math.PI)*.9 : Math.sin(t*1.3+i)*.05; }); }
   const ang=Math.atan2(pos.x-owl.position.x, pos.z-owl.position.z)-owl.rotation.y;
   const a=Math.atan2(Math.sin(ang),Math.cos(ang)); u.head.rotation.y+= (Math.max(-1.3,Math.min(1.3,a))-u.head.rotation.y)*.08;
   const blink=(t%4.2)<.12; u.eyes.forEach(e=>e.scale.y= blink ? .15 : 1);
@@ -1583,10 +1632,66 @@ const FRIENDS=[
     own:['おいしそうな色の作品を探してるの','鼻歌まじりで見て回ってるの']},
   {key:'sheep', name:'メリー', kind:'ひつじ', emoji:'🐑', fur:0x5a4a42, belly:0x5a4a42, shirt:0xfbf7ef, ears:'side', tail:'puff', wool:true, end:'メェ',
     own:['ふわふわの毛で、作品をそっとなでたくなる','のんびり見るのが一番だよ']},
-  {key:'squirrel', name:'クルミ', kind:'りす', emoji:'🐿', fur:0xb86b3c, belly:0xf6dcc0, shirt:0xe8c547, ears:'point', tail:'squirrel', end:'リス',
-    own:['どんぐりを集めるみたいに、好きな作品を集めてるの','ちょこちょこ走って、全部見て回るの']},
 ];
+/* わたしの部屋の「お部屋番」。ひとりに1匹（ランダムで決まり、もようがえで交代できる）。
+   お部屋番でない2匹は、ミュージアムに作品を見に来る */
+const KEEPERS=[
+  {key:'squirrel', name:'クルミ', kind:'リス', title:'おもいで番', emoji:'🐿️', fur:0xb86b3c, belly:0xf6dcc0, shirt:0x7f9f5a, ears:'point', tail:'squirrel', end:'',
+    hello:'大切なものは、ぜんぶここにしまっておきますね。',
+    own:['ふだんは、だれかのお部屋で「おもいで番」をしてるの','どんぐりを集めるみたいに、好きな作品を集めてるの'],
+    room:['冬にそなえて木の実をしまうみたいに、思い出もしっかりしまっておきます。','しまってある思い出は、わたしがちゃんと見張っていますからね。','ときどき、しまってある作品をひとつずつ見返すのが好きなんです。']},
+  {key:'hedgehog', name:'モモ', kind:'ハリネズミ', title:'お部屋係', emoji:'🦔', fur:0xc9ab8c, belly:0xf6e8d4, shirt:0xe9a3a8, ears:'round', tail:'stub', spines:true, end:'',
+    hello:'このお部屋のことなら、なんでも聞いてね。',
+    own:['ふだんは、だれかのお部屋で「お部屋係」をしてるんだ','トゲがあたらないように、そーっと見てるよ'],
+    room:['お部屋のおそうじ、今日もばっちりだよ。','トゲはあるけど、作品には絶対ささないから安心してね。','ここはあなただけのお部屋。ゆっくりしていってね。']},
+  {key:'hermit', name:'カイ', kind:'ヤドカリ', title:'おるすばん係', emoji:'🐚', crab:true, end:'',
+    hello:'あなたがいない間も、ちゃんとおるすばんしてますよ。',
+    own:['ふだんは、だれかのお部屋で「おるすばん係」をしてるんだ','この貝がらも、ぼくの大事な思い出なんだ'],
+    room:['ぼくの家は、背中の貝がら。あなたの思い出の家は、このお部屋ですね。','おるすばん中、だれも来ませんでしたよ。','大きくなったら貝がらを引っこしするけど、思い出はずっとここにありますからね。']},
+];
+const keeperByKey=k=>KEEPERS.find(x=>x.key===k);
+function myKeeper(){ return keeperByKey((roomStyle||{}).keeper) || KEEPERS[0]; }
+const hostIsKeeper=()=>personalRoom();
+const hostEmoji=()=>hostIsKeeper() ? myKeeper().emoji : '🦉';
+function makeCrab(sp){
+  const g=new THREE.Group(), M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
+  const S=(r,m,x,y,z,sx=1,sy=1,sz=1,par)=>{ const o=new THREE.Mesh(new THREE.SphereGeometry(r,18,12),m); o.position.set(x,y,z); o.scale.set(sx,sy,sz); par.add(o); return o; };
+  const red=M(0xe0603f), redD=M(0xb9452d), shellM=M(0xf1dcc0), stripe=M(0xc98a55), dark=new THREE.MeshBasicMaterial({color:0x2a1d14}), white=new THREE.MeshBasicMaterial({color:0xffffff});
+  const body=new THREE.Group(); g.add(body);
+  // 貝がら（うずまき）
+  const shell=new THREE.Group(); shell.position.set(0,.25,-.13); shell.rotation.x=-.35; body.add(shell);
+  S(.19,shellM,0,0,0,1,.95,1.05,shell);
+  for(let i=0;i<5;i++){ const t=new THREE.Mesh(new THREE.TorusGeometry(.19-i*.035,.016,8,24),i%2?shellM:stripe); t.position.set(0,.04+i*.045,-.02-i*.015); t.rotation.x=Math.PI/2; shell.add(t); }
+  S(.05,stripe,0,.25,-.06,1,1.3,1,shell);
+  // からだ
+  S(.1,red,0,.11,.09,1.25,.8,1,body);
+  // あし
+  const legs=[-1,1].map(s=>{ const l=new THREE.Group(); l.position.set(s*.1,.1,.08); body.add(l);
+    for(let k=0;k<3;k++){ const c=new THREE.Mesh(new THREE.CylinderGeometry(.018,.014,.17,6),redD); c.position.set(s*.06,-.04,-.05+k*.06); c.rotation.z=s*1.0; l.add(c); } return l; });
+  // はさみ（右が大きい）
+  const arms=[-1,1].map(s=>{ const a=new THREE.Group(); a.position.set(s*.13,.12,.19); body.add(a);
+    const big=s>0?1.35:1; S(.05*big,red,0,0,.02,1,.8,1.3,a); S(.03*big,redD,s*.02,.035*big,.07*big,1,.7,1.4,a); return a; });
+  // 目（つきだした目玉）
+  const head=new THREE.Group(); head.position.set(0,.17,.15); body.add(head);
+  const eyes=[-1,1].map(s=>{ const st=new THREE.Mesh(new THREE.CylinderGeometry(.012,.014,.12,6),redD); st.position.set(s*.045,.07,.02); st.rotation.z=-s*.2; st.rotation.x=.25; head.add(st);
+    S(.036,M(0xfaf3e6),s*.058,.14,.04,1,1,1,head); const e=S(.024,dark,s*.058,.143,.07,1,1.1,.6,head); S(.008,white,s*.058+.007,.155,.09,1,1,1,head); return e; });
+  const tail=new THREE.Group(); body.add(tail);
+  g.scale.setScalar(1.25);
+  g.traverse(o=>{ if(o.isMesh) o.userData.visitor=g; });
+  g.userData={ sp, body, head, legs, arms, tail, eyes, phase:Math.random()*10, state:'look', next:performance.now()+15000+Math.random()*25000 };
+  return g;
+}
+function addSpines(par, cx,cy,cz, rx,ry,rz, keep, n, mat){
+  const up=new THREE.Vector3(0,1,0), geo=new THREE.ConeGeometry(.028,.11,5);
+  for(let i=0;i<n;i++){
+    const y=1-(i+.5)/n*2, r=Math.sqrt(1-y*y), th=i*2.39996;
+    const d=new THREE.Vector3(Math.cos(th)*r, y, Math.sin(th)*r); if(!keep(d)) continue;
+    const c=new THREE.Mesh(geo,mat); c.position.set(cx+d.x*rx, cy+d.y*ry, cz+d.z*rz);
+    c.quaternion.setFromUnitVectors(up, d.clone().add(new THREE.Vector3(0,.15,-.35)).normalize()); par.add(c);
+  }
+}
 function makeFriend(sp){
+  if(sp.crab) return makeCrab(sp);
   const g=new THREE.Group(), M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
   const S=(r,m,x,y,z,sx=1,sy=1,sz=1,par=g)=>{ const o=new THREE.Mesh(new THREE.SphereGeometry(r,18,12),m); o.position.set(x,y,z); o.scale.set(sx,sy,sz); par.add(o); return o; };
   const fur=M(sp.fur), belly=M(sp.belly), shirt=sp.shirt!==null?M(sp.shirt):fur, dark=new THREE.MeshBasicMaterial({color:0x2a1d14}), white=new THREE.MeshBasicMaterial({color:0xffffff}), pink=new THREE.MeshBasicMaterial({color:0xf3a3a3,transparent:true,opacity:.75});
@@ -1607,7 +1712,7 @@ function makeFriend(sp){
   if(sp.tail==='stub') S(.04,fur,0,.02,0,1,1.2,1,tail);
   if(sp.tail==='big'){ S(.08,fur,0,.02,-.04,1,1.3,1,tail); S(.05,M(0x4a3b2c),0,-.06,-.07,1,1,1,tail); }
   if(sp.tail==='fox'){ S(.07,fur,0,.04,-.06,.9,1.6,1,tail).rotation.x=.6; S(.05,belly,0,.15,-.13,1,1,1,tail); }
-  if(sp.tail==='squirrel'){ for(let i=0;i<6;i++) S(.075-i*.003,fur,0,.02+i*.07,-.06-Math.sin(i/5*Math.PI)*.08,1,1,1,tail); }
+  if(sp.tail==='squirrel'){ for(let i=0;i<9;i++) S(.085-i*.002,fur,0,.02+i*.08,-.08-Math.sin(i/8*Math.PI)*.16+(i>6?(i-6)*.04:0),1,1,1,tail); }
   if(sp.tail==='cat'){ for(let i=0;i<7;i++) S(.025,fur,0,i*.035,-.03-i*.015+(i>4?(i-4)*.02:0),1,1,1,tail); }
   if(sp.tail==='curl'){ const t=new THREE.Mesh(new THREE.TorusGeometry(.03,.012,8,16,Math.PI*1.6),fur); t.rotation.y=Math.PI/2; tail.add(t); }
   // あたま
@@ -1632,6 +1737,9 @@ function makeFriend(sp){
     if(sp.ears==='floppy'){ const e=S(.06,M(0x9c6b3e),s*.19,.02,-.01,.55,1.4,.8,ears); e.rotation.z=s*.25; }
     if(sp.ears==='side'){ const e=S(.05,fur,s*.21,.04,0,1.4,.6,.7,ears); }
   });
+  if(sp.spines){ const sm=M(0x5a4535);
+    addSpines(body,0,.29,-.01,.16,.18,.15,d=>d.z<.2 && d.y>-.5,90,sm);
+    addSpines(head,0,.01,-.01,.2,.19,.19,d=>d.z<.05 || (d.y>.45 && d.z<.45),80,sm); }
   if(sp.key==='tanuki'){ const leaf=new THREE.Mesh(new THREE.ConeGeometry(.05,.13,4),M(0x6aa84f)); leaf.position.set(.02,.21,.02); leaf.rotation.z=-.3; head.add(leaf); }
   g.scale.setScalar(1.15);
   g.traverse(o=>{ if(o.isMesh) o.userData.visitor=g; });
@@ -1640,11 +1748,11 @@ function makeFriend(sp){
 }
 let visitorSpecs=null, visitors=[], standSpots=[];
 function chooseVisitors(){
-  if(visitorSpecs) return visitorSpecs;
+  if(visitorSpecs){ const mine=(roomStyle||{}).keeper; return visitorSpecs.filter(s=>s.key!==mine).slice(0,visitorSpecs.n); }
   const q=new URLSearchParams(location.search).get('visitors');
   let n; if(q!==null) n=Math.min(10,Math.max(0,Number(q)||0));
   else { const r=Math.random(); n = r<.22?0 : r<.65?1 : r<.92?2 : 3; }
-  visitorSpecs=FRIENDS.slice().sort(()=>Math.random()-.5).slice(0,n); return visitorSpecs;
+  visitorSpecs=FRIENDS.concat(KEEPERS).sort(()=>Math.random()-.5).slice(0,n+1); visitorSpecs.n=n; return chooseVisitors();
 }
 function friendSpotFor(a, taken){
   const lat=new THREE.Vector3(-a.normal.z,0,a.normal.x);
@@ -1662,6 +1770,7 @@ function friendSpotFor(a, taken){
 }
 function placeVisitors(items){
   visitors=[];
+  if(personalRoom()) return;   // わたしの部屋には、森のなかまは来ない
   const ids=items.map(i=>i.id).filter(id=>anchors.has(id)); if(!ids.length) return;
   standSpots=[]; items.forEach(i=>{ if((i.type==='model'||i.type==='spin') && anchors.has(i.id)){ const p=anchors.get(i.id).pos; standSpots.push({x:p.x,z:p.z}); } });
   const taken=[];
@@ -1738,7 +1847,7 @@ function friendTalk(g){
   friendLast=t; u.hop=performance.now(); say(`${sp.emoji} ${sp.name}（${sp.kind}）`, t, g, .98);
 }
 
-if(window.OMOIDE_TEST) window.__t={ FRIENDS, makeFriend, itemsGroup, scene, camera, get visitors(){ return visitors; }, friendTalk, setPose:(x,z,y,p)=>{ pos.set(x,EYE,z); yaw=y; pitch=p; } };
+if(window.OMOIDE_TEST) window.__t={ FRIENDS, KEEPERS, makeFriend, itemsGroup, scene, camera, get visitors(){ return visitors; }, get host(){ return owl; }, friendTalk, setPose:(x,z,y,p)=>{ pos.set(x,EYE,z); yaw=y; pitch=p; } };
 let building=Promise.resolve();
 function buildGallery(items){ building = building.then(()=>doBuild(items)).catch(e=>console.error(e)); return building; }
 async function doBuild(items){
@@ -1833,7 +1942,7 @@ function showCap(i, narrate){
   const it=itemById(tourIds[i]); if(!it){ hideCap(); return; }
   const who = it.author ? `作：${it.author}` : (it.ownerName ? `${it.ownerName}さんの作品` : '');
   const kind = it.type==='book' ? '📚' : (it.type==='spin'||it.type==='model') ? '🧊' : '🖼';
-  $('navCapOw').textContent = narrate ? '🦉' : kind;
+  $('navCapOw').textContent = narrate ? hostEmoji() : kind;
   $('navCapNo').textContent = `${i+1} / ${tourIds.length}` + (who ? `　${who}` : '') + (it.date ? `　${String(it.date).slice(0,4)}年` : '');
   $('navCapTitle').textContent = it.title || '無題';
   let t='';
@@ -1859,7 +1968,7 @@ function scheduleTour(){
   tourTimer=setTimeout(()=>{
     if(!touring) return;
     if(document.querySelector('.overlay.show') || $('editSheet').classList.contains('show')){ scheduleTour(); return; }
-    if(tourIdx>=tourIds.length-1){ stopTour(); $('navCapOw').textContent='🦉'; $('navCapNo').textContent=''; $('navCapTitle').textContent='ツアーはここまでです'; $('navCapText').textContent='ご来館ありがとうございました。気になった作品は、タップするとゆっくり見られますよ。'; $('navCapText').style.display=''; return; }
+    if(tourIdx>=tourIds.length-1){ stopTour(); $('navCapOw').textContent=hostEmoji(); $('navCapNo').textContent=''; $('navCapTitle').textContent='ツアーはここまでです'; $('navCapText').textContent=hostIsKeeper() ? 'おつかれさまでした。気になった作品は、タップするとゆっくり見られますよ。' : 'ご来館ありがとうございました。気になった作品は、タップするとゆっくり見られますよ。'; $('navCapText').style.display=''; return; }
     goToItem(tourIdx+1, true); scheduleTour();
   }, 8000);
 }
@@ -1869,7 +1978,7 @@ function startTour(){
   const nn=nearestIdx(); goToItem(tourIdx<0 ? 0 : manualMoved ? nn.i : tourIdx, true); scheduleTour();
   hideHint();
 }
-function stopTour(){ if(!touring) return; touring=false; clearTimeout(tourTimer); $('navTour').classList.remove('on'); $('navTour').textContent='🦉 ツアー'; }
+function stopTour(){ if(!touring) return; touring=false; clearTimeout(tourTimer); $('navTour').classList.remove('on'); $('navTour').textContent=`${hostEmoji()} ツアー`; }
 $('navPrev').onclick=()=>{ hideHint(); stepItem(-1); };
 $('navNext').onclick=()=>{ hideHint(); stepItem(1); };
 $('navTour').onclick=()=>{ if(touring) stopTour(); else { if(tourIdx>=tourIds.length-1 && !manualMoved) tourIdx=-1; startTour(); } };
@@ -2086,7 +2195,10 @@ async function doSync(retried=false){
   try{
     await drive.ensure();
     remote = await drive.readIndex(); saveLocalIndex();
-    if(!styleBefore){ const was=JSON.stringify(roomStyle); loadRoomStyle(); if(JSON.stringify(roomStyle)!==was && personalRoom()) buildRoom(); }
+    if(!styleBefore){ const was={...roomStyle}; loadRoomStyle();
+      if(personalRoom()){ if(JSON.stringify({...was,keeper:0})!==JSON.stringify({...roomStyle,keeper:0})) buildRoom(); if(was.keeper!==roomStyle.keeper) swapHost(false); }
+      if(!(remote.roomStyle && remote.roomStyle.keeper)){ const rs={...roomStyle};
+        drive.mutate(d=>{ d.roomStyle={...rs, ...(d.roomStyle||{}), keeper:(d.roomStyle&&d.roomStyle.keeper)||rs.keeper}; }).then(r=>{ remote=r; saveLocalIndex(); }).catch(()=>{}); } }
     pendingItems = await outboxAll();
     if(pendingItems.length){
       pill.classList.add('show'); pill.querySelector('.spin').style.display=''; pill.onclick=null;
@@ -2800,22 +2912,28 @@ function maybeGuide(tries=0){
 
 /* ---------------- 部屋のもようがえ（わたしの部屋だけ） ---------------- */
 let styleBefore=null;
-function loadRoomStyle(){ try{ const v=(remote&&remote.roomStyle) || JSON.parse(lsGet('omoide.roomStyle')||'null'); roomStyle={...ROOM_STYLE_DEFAULT, ...(v||{})}; }catch(e){ roomStyle={...ROOM_STYLE_DEFAULT}; } }
+function loadRoomStyle(){
+  try{ const v=(remote&&remote.roomStyle) || JSON.parse(lsGet('omoide.roomStyle')||'null'); roomStyle={...ROOM_STYLE_DEFAULT, ...(v||{})}; }catch(e){ roomStyle={...ROOM_STYLE_DEFAULT}; }
+  if(!keeperByKey(roomStyle.keeper)) roomStyle.keeper = keeperByKey(lsGet('omoide.keeper')) ? lsGet('omoide.keeper') : KEEPERS[Math.floor(Math.random()*KEEPERS.length)].key;
+  lsSet('omoide.keeper', roomStyle.keeper);
+}
 function drawStyleSheet(){
   const st=roomStyle;
   const sw=$('stWall'); sw.innerHTML='';
   WALL_COLORS.forEach(c=>{ const b=document.createElement('button'); b.className='c'+(st.wall.toLowerCase()===c?' on':''); b.style.background=c; b.setAttribute('aria-label',c); b.onclick=()=>setStyle({wall:c}); sw.appendChild(b); });
   const pk=document.createElement('label'); pk.className='pick'; pk.title='好きな色'; pk.innerHTML='🎨<input type="color">'; const inp=pk.querySelector('input'); inp.value=st.wall; inp.oninput=e=>setStyle({wall:e.target.value}); sw.appendChild(pk);
   const seg=(id,list,key)=>{ const el=$(id); el.innerHTML=''; list.forEach(([v,label])=>{ const b=document.createElement('button'); b.textContent=label; b.className=st[key]===v?'on':''; b.onclick=()=>setStyle({[key]:v}); el.appendChild(b); }); };
+  seg('stKeeper',KEEPERS.map(k=>[k.key,`${k.emoji} ${k.name}（${k.title}）`]),'keeper');
   seg('stWallType',WALL_TYPES,'wallType'); seg('stFloor',FLOOR_TYPES,'floor'); seg('stLight',[['warm','電球色（あたたかい）'],['white','白っぽい（すっきり）']],'light');
 }
 let styleT=0;
-function setStyle(patch){ roomStyle={...roomStyle, ...patch}; drawStyleSheet(); clearTimeout(styleT); styleT=setTimeout(()=>{ if(!familyMode()) buildRoom(); },60); }
+function setStyle(patch){ const kOld=roomStyle.keeper; roomStyle={...roomStyle, ...patch}; drawStyleSheet();
+  if(roomStyle.keeper!==kOld && personalRoom()){ swapHost(true); return; } clearTimeout(styleT); styleT=setTimeout(()=>{ if(!familyMode()) buildRoom(); },60); }
 $('menuStyle').onclick=()=>{ show('menuSheet',false); styleBefore={...roomStyle}; drawStyleSheet(); show('styleSheet'); };
-$('stCancel').onclick=()=>{ show('styleSheet',false); if(styleBefore){ roomStyle=styleBefore; styleBefore=null; buildRoom(); } };
-$('stReset').onclick=()=>setStyle({...ROOM_STYLE_DEFAULT});
+$('stCancel').onclick=()=>{ show('styleSheet',false); if(styleBefore){ const kNow=roomStyle.keeper; roomStyle=styleBefore; styleBefore=null; buildRoom(); if(kNow!==roomStyle.keeper && personalRoom()) swapHost(false); } };
+$('stReset').onclick=()=>setStyle({...ROOM_STYLE_DEFAULT, keeper:roomStyle.keeper});
 $('stOk').onclick=async()=>{
-  show('styleSheet',false); styleBefore=null; lsSet('omoide.roomStyle', JSON.stringify(roomStyle));
+  show('styleSheet',false); styleBefore=null; lsSet('omoide.roomStyle', JSON.stringify(roomStyle)); lsSet('omoide.keeper', roomStyle.keeper);
   if(!auth.valid){ toast('この端末に保存しました（つながったらドライブにも保存します）',3200); return; }
   try{ remote=await drive.mutate(d=>{ d.roomStyle={...roomStyle}; }); saveLocalIndex(); toast('もようがえしました'); }
   catch(e){ if(e instanceof AuthError) needAuth(); toast('この端末には保存しました',3000); }

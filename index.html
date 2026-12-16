@@ -298,6 +298,24 @@
   .seg button{border:1.5px solid #e0d4c3;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;border-radius:999px;padding:7px 12px;cursor:pointer}
   .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .stl{font-size:13px;color:var(--muted);margin-top:4px}
+  :root{--navB:calc(16px + env(safe-area-inset-bottom))}
+  body.has-bar{--navB:calc(80px + env(safe-area-inset-bottom))}
+  #navBar{position:fixed;left:50%;bottom:var(--navB);transform:translateX(-50%);display:none;align-items:center;gap:6px;background:#fffdf8ee;border-radius:999px;padding:5px;box-shadow:0 4px 16px #3a2e2530;z-index:4}
+  #navBar.show{display:flex}
+  #navBar button{border:0;font:inherit;font-weight:700;cursor:pointer;color:var(--ink);background:transparent}
+  #navBar .arr{width:46px;height:46px;border-radius:50%;font-size:20px;background:#f3ebe0}
+  #navBar .arr:active{background:#e8dccb}
+  #navTour{padding:0 14px;height:46px;border-radius:999px;font-size:14px;white-space:nowrap}
+  #navTour.on{background:var(--accent);color:#fff}
+  #navCap{position:fixed;left:50%;bottom:calc(var(--navB) + 64px);transform:translateX(-50%);width:max-content;max-width:min(92vw,420px);display:none;gap:9px;align-items:flex-start;
+    background:#fffdf8;border:1.5px solid #e2d6c4;border-radius:16px;padding:9px 12px;box-shadow:0 6px 18px #3a2e2530;z-index:4;cursor:pointer;font-size:14px;line-height:1.6}
+  #navCap.show{display:flex;animation:pop .3s ease}
+  #navCap .ow{font-size:22px;line-height:1.2}
+  #navCap .no{font-size:11.5px;color:var(--muted)}
+  #navCap b{display:block}
+  #navCap .go{font-size:11.5px;color:#a9532d}
+  body.nav-on #cmtNotice{bottom:calc(var(--navB) + 64px)}
+  body.nav-on.cap-on #cmtNotice{bottom:calc(var(--navB) + 150px)}
   input[type=file]{display:none}
 </style>
 <script type="importmap">
@@ -323,7 +341,9 @@
 <div id="syncPill"><span class="spin"></span><span id="syncText">ドライブに保存中…</span></div>
 <div id="owlBubble"></div>
 <button id="cmtNotice"></button>
-<div id="hint">ドラッグで見回す ・ 2本指でズーム ・ 床をタップで移動</div>
+<div id="hint">◀ ▶ で作品から作品へ ・ なぞって見回す ・ 作品をタップ</div>
+<div id="navCap"><span class="ow" id="navCapOw">🖼</span><div><div class="no" id="navCapNo"></div><b id="navCapTitle"></b><div id="navCapText"></div><div class="go">タップで大きく見る</div></div></div>
+<div id="navBar"><button class="arr" id="navPrev" aria-label="前の作品">◀</button><button id="navTour">🦉 ツアー</button><button class="arr" id="navNext" aria-label="次の作品">▶</button></div>
 
 <div class="bar hidden" id="bar">
   <button class="btn primary" id="addPhoto">
@@ -1446,7 +1466,7 @@ function buildShelves(books, loaded){
     [body,cover].forEach(m=>{ m.userData.item=item; pickables.push(m); });
     const wpos=new THREE.Vector3(); bk.getWorldPosition(wpos);
     const f=spots[u][2];
-    anchors.set(item.id,{pos:new THREE.Vector3(wpos.x,1.45,wpos.z), normal:new THREE.Vector3(0,0,f), dist:1.5, top:wpos.y+h+.22});
+    anchors.set(item.id,{pos:new THREE.Vector3(wpos.x,1.45,wpos.z), normal:new THREE.Vector3(0,0,f), dist:2.1, top:wpos.y+h+.22});
   });
 }
 
@@ -1783,6 +1803,7 @@ async function doBuild(items){
   placeOwl();
   placeVisitors(items);
   refreshBubbles();
+  buildTourList();
 
   const real=items.filter(i=>!i.sample).length;
   $('count').textContent = real ? `${real} 点` : ((auth.signedIn||viewOnly) ? '0 点' : '見本');
@@ -1796,6 +1817,63 @@ function hashStr(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.c
 function startPoint(){ return { x:W/2-.9, z:L/2-.7 }; }
 // 入口の斜め後ろから、部屋全体を見渡す向きで始める
 function resetView(){ const s=startPoint(); pos.set(s.x,EYE,s.z); const dx=-.9-s.x, dz=-L*.18-s.z; yaw=Math.atan2(-dx,-dz); pitch=-0.13; goal=null; goalYaw=null; setZoom(.9); }
+/* ---- 作品から作品へ（◀ ▶）・ホウさんのツアー ---- */
+let tourIds=[], tourIdx=-1, touring=false, tourTimer=0, manualMoved=true;
+function buildTourList(){
+  tourIds=[...anchors.entries()].sort((a,b)=>(b[1].pos.z-a[1].pos.z) || (a[1].pos.x-b[1].pos.x)).map(e=>e[0]);
+  tourIdx=-1; manualMoved=true; hideCap();
+  const on=tourIds.length>0; $('navBar').classList.toggle('show', on); document.body.classList.toggle('nav-on', on);
+  if(!on) stopTour();
+}
+function viewPosOf(id){ const a=anchors.get(id); return a ? clampPos(a.pos.clone().addScaledVector(a.normal,a.dist)) : null; }
+function nearestIdx(){ let best=-1, bd=1e9; tourIds.forEach((id,i)=>{ const v=viewPosOf(id); const d=v?v.distanceTo(pos):1e9; if(d<bd){ bd=d; best=i; } }); return { i:best, d:bd }; }
+function itemById(id){ return allItems().find(x=>x.id===id); }
+function hideCap(){ $('navCap').classList.remove('show'); document.body.classList.remove('cap-on'); }
+function showCap(i, narrate){
+  const it=itemById(tourIds[i]); if(!it){ hideCap(); return; }
+  const who = it.author ? `作：${it.author}` : (it.ownerName ? `${it.ownerName}さんの作品` : '');
+  const kind = it.type==='book' ? '📚' : (it.type==='spin'||it.type==='model') ? '🧊' : '🖼';
+  $('navCapOw').textContent = narrate ? '🦉' : kind;
+  $('navCapNo').textContent = `${i+1} / ${tourIds.length}` + (who ? `　${who}` : '') + (it.date ? `　${String(it.date).slice(0,4)}年` : '');
+  $('navCapTitle').textContent = it.title || '無題';
+  let t='';
+  if(narrate){ const memo=(it.memo||'').replace(/\s+/g,' ').trim();
+    t = memo ? `「${memo.length>46?memo.slice(0,46)+'…':memo}」` : it.type==='book' ? 'ページをめくって読める作品です。' : it.type==='spin' ? 'まわりを歩くと、後ろ側も見えますよ。' : '近くでゆっくりご覧ください。'; }
+  $('navCapText').textContent=t; $('navCapText').style.display=t?'':'none';
+  $('navCap').classList.add('show'); document.body.classList.add('cap-on');
+}
+function goToItem(i, narrate){
+  const n=tourIds.length; if(!n || i<0) return;
+  i=((i%n)+n)%n; tourIdx=i; manualMoved=false; visit(tourIds[i]); showCap(i, narrate);
+}
+function stepItem(dir){
+  if(!tourIds.length) return;
+  let i;
+  if(tourIdx<0 && manualMoved && nearestIdx().d>1.0) i = dir>0 ? 0 : tourIds.length-1;   // はじめは1点目（またはさいご）から
+  else if(manualMoved || tourIdx<0){ const nn=nearestIdx(); i = (nn.d>1.0) ? nn.i : nn.i+dir; }
+  else i=tourIdx+dir;
+  goToItem(i, touring); if(touring) scheduleTour();
+}
+function scheduleTour(){
+  clearTimeout(tourTimer);
+  tourTimer=setTimeout(()=>{
+    if(!touring) return;
+    if(document.querySelector('.overlay.show') || $('editSheet').classList.contains('show')){ scheduleTour(); return; }
+    if(tourIdx>=tourIds.length-1){ stopTour(); $('navCapOw').textContent='🦉'; $('navCapNo').textContent=''; $('navCapTitle').textContent='ツアーはここまでです'; $('navCapText').textContent='ご来館ありがとうございました。気になった作品は、タップするとゆっくり見られますよ。'; $('navCapText').style.display=''; return; }
+    goToItem(tourIdx+1, true); scheduleTour();
+  }, 8000);
+}
+function startTour(){
+  if(!tourIds.length) return;
+  touring=true; $('navTour').classList.add('on'); $('navTour').textContent='■ ツアー中';
+  const nn=nearestIdx(); goToItem(tourIdx<0 ? 0 : manualMoved ? nn.i : tourIdx, true); scheduleTour();
+  hideHint();
+}
+function stopTour(){ if(!touring) return; touring=false; clearTimeout(tourTimer); $('navTour').classList.remove('on'); $('navTour').textContent='🦉 ツアー'; }
+$('navPrev').onclick=()=>{ hideHint(); stepItem(-1); };
+$('navNext').onclick=()=>{ hideHint(); stepItem(1); };
+$('navTour').onclick=()=>{ if(touring) stopTour(); else { if(tourIdx>=tourIds.length-1 && !manualMoved) tourIdx=-1; startTour(); } };
+$('navCap').onclick=()=>{ const it=tourIdx>=0 && itemById(tourIds[tourIdx]); if(it){ stopTour(); openViewer(it); } };
 function visit(id){
   const a=anchors.get(id); if(!a) return;
   goal=clampPos(a.pos.clone().addScaledVector(a.normal,a.dist)); goalYaw=Math.atan2(a.normal.x,a.normal.z); setZoom(1);
@@ -1825,7 +1903,7 @@ el.addEventListener('pointermove',e=>{
     const s=1/zoom; yaw+=dx*0.0045*s;
     // 横になぞっているときは上下に傾けない（気づかないうちに下を向くのを防ぐ）
     if(Math.abs(dy) > Math.abs(dx)*0.8) pitch=THREE.MathUtils.clamp(pitch+dy*0.0028*s, PITCH_MIN, PITCH_MAX);
-    goalYaw=null; hideHint(); lastLook=performance.now();
+    goalYaw=null; hideHint(); lastLook=performance.now(); if(touring && drag.moved>40) stopTour();
   }
 });
 const endPtr=e=>{
@@ -1847,8 +1925,10 @@ function tap(cx,cy){
   if(!hit) return;
   if(hit.object.userData.visitor){ friendTalk(hit.object.userData.visitor); return; }
   if(hit.object.userData.npc){ owlTalk(false); return; }
-  if(hit.object.userData.item){ openViewer(hit.object.userData.item); return; }
-  if(hit.object===floorMesh){ goal=clampPos(hit.point.clone()); goalYaw=null; hideHint(); }
+  if(hit.object.userData.item){ const it=hit.object.userData.item, a=anchors.get(it.id), vp=a&&viewPosOf(it.id);
+    if(a && vp && pos.distanceTo(vp)>1.0 && pos.distanceTo(a.pos)>2.0 && !(goal && goal.distanceTo(vp)<.2)){ stopTour(); goToItem(tourIds.indexOf(it.id), false); return; }
+    openViewer(it); return; }
+  if(hit.object===floorMesh){ goal=clampPos(hit.point.clone()); goalYaw=null; hideHint(); stopTour(); manualMoved=true; hideCap(); }
 }
 const keys=new Set();
 addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return; keys.add(e.key.toLowerCase()); });
@@ -1863,14 +1943,20 @@ const clock=new THREE.Clock(); const wp=new THREE.Vector3();
 const SPIN_SECONDS=36;   // 飾ってある立体が1周する秒数
 // となりの写真に切り替わる直前の短い間だけ重ねる（重なりが目立たないように）
 function fadeCurve(f){ const t=Math.min(1,Math.max(0,(f-.38)/.24)); return t*t*(3-2*t); }
+const coverEls=['viewSheet','flowSheet','editSheet','cam'].map(id=>document.getElementById(id));
 function loop(){
   if(!navReady) startBackNav();
   const dt=Math.min(clock.getDelta(),.05);
+  // 作品を大きく見ている間などは、後ろの館内を描かない（アルバムのページめくりなどがなめらかになる）
+  if(coverEls.some(e=>e && e.classList.contains('show'))){
+    if(mini){ mini.controls.update(); mini.renderer.render(mini.scene,mini.camera); }
+    requestAnimationFrame(loop); return;
+  }
   const f=(keys.has('w')||keys.has('arrowup'))-(keys.has('s')||keys.has('arrowdown'));
   const t=(keys.has('a')||keys.has('arrowleft'))-(keys.has('d')||keys.has('arrowright'));
   if(t){ yaw+=t*dt*1.8; goalYaw=null; }
   if(f){ goal=null; pos.x-=Math.sin(yaw)*f*dt*2.6; pos.z-=Math.cos(yaw)*f*dt*2.6; clampPos(pos); }
-  if(goal){ const d=goal.clone().sub(pos); if(d.length()<.02) goal=null; else pos.addScaledVector(d, Math.min(1, dt*3.2)); }
+  if(goal){ const d=goal.clone().sub(pos), len=d.length(); if(len<.02) goal=null; else { const sp=THREE.MathUtils.clamp(len*2.2,.7,2.6); pos.addScaledVector(d.normalize(), Math.min(len, sp*dt)); } }
   // 歩いている間は、目線を自然な高さ（ほぼ水平）に戻す
   if((goal || f) && goalYaw===null) pitch += (PITCH_REST-pitch)*Math.min(1, dt*2.5);
   // 指を離してしばらくしたら、ゆっくり水平に戻す
@@ -1975,7 +2061,7 @@ function setHeader(){
   if(viewOnly) $('museumName').textContent = museumName ? `${museumName}のミュージアム` : 'おもいでミュージアム';
   else if(familyMode()) $('museumName').textContent = museumName ? `${museumName}のミュージアム` : '家族のミュージアム';
   else $('museumName').textContent = auth.signedIn ? (museumName ? `${museumName}の部屋` : 'わたしの部屋') : 'おもいでミュージアム';
-  $('bar').classList.toggle('hidden', viewOnly || !auth.signedIn);
+  $('bar').classList.toggle('hidden', viewOnly || !auth.signedIn); document.body.classList.toggle('has-bar', !(viewOnly || !auth.signedIn));
   const showMode = !viewOnly && auth.signedIn && !!myShare();
   $('modeBar').classList.toggle('show', showMode); document.body.classList.toggle('has-mode', showMode);
   $('modeMine').classList.toggle('on', !familyMode()); $('modeFamily').classList.toggle('on', familyMode());
@@ -2264,7 +2350,9 @@ function makeBookViewer(container, item, opts={}){
     try{ if(n){ const u=await urlOf(0); const im=new Image(); im.src=u; await im.decode(); if(im.naturalWidth) aspect=Math.max(.5,Math.min(1.5, im.naturalWidth/im.naturalHeight)); } }catch(e){}
     if(!alive) return; layout(); apply();
     try{ await fill(base, v.idx); }catch(e){ cnt.textContent='読み込めませんでした'; return; }
-    label(); [0,1].forEach(j=>{ if(j<n) urlOf(j).catch(()=>{}); });
+    label();
+    // 全ページを順番に先読みして、めくる前に用意しておく
+    for(let j=0;j<n && alive;j++){ try{ const u=await urlOf(j); const im=new Image(); im.src=u; await im.decode(); }catch(e){} }
   })();
   layout(); label();
   return { get page(){ return Math.max(0, v.idx); }, stop(){ alive=false; ro.disconnect(); box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null; urls.forEach(u=>URL.revokeObjectURL(u)); container.classList.remove('bk'); box.remove(); } };
